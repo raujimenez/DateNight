@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>DateNight uses your location to find nearby events, AMC theaters, and local restaurants along your route.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>DateNight adds your date night timeline to Apple Calendar so you both stay on schedule.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>amctheatres</string>
+		<string>comgooglemaps</string>
+		<string>snssdk1233</string>
+		<string>tiktok</string>
+	</array>
+</dict>
+</plist>
