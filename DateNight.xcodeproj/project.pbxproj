@@ -124,3 +124,124 @@
 			isa = PBXGroup;
 			children = (
 				B10000090000000000000009 /* DatePlannerView.swift */,
+				B10000100000000000000010 /* PlacePickerSheet.swift */,
+				B10000110000000000000011 /* RouteMapView.swift */,
+			);
+			path = Planner;
+			sourceTree = "<group>";
+		};
+		G10000060000000000000006 /* MovieMode */ = {
+			isa = PBXGroup;
+			children = (
+				B10000120000000000000012 /* AMCMovieDateView.swift */,
+			);
+			path = MovieMode;
+			sourceTree = "<group>";
+		};
+		G10000070000000000000007 /* Ratings */ = {
+			isa = PBXGroup;
+			children = (
+				B10000130000000000000013 /* RatingsListView.swift */,
+				B10000140000000000000014 /* AddReviewSheet.swift */,
+			);
+			path = Ratings;
+			sourceTree = "<group>";
+		};
+		G10000080000000000000008 /* Couple */ = {
+			isa = PBXGroup;
+			children = (
+				B10000150000000000000015 /* CoupleProfileView.swift */,
+			);
+			path = Couple;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* DateNight */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C10000020000000000000002 /* Build configuration list for PBXNativeTarget "DateNight" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DateNight;
+			packageProductDependencies = (
+				P10000010000000000000001 /* DateNightCore */,
+			);
+			productName = DateNight;
+			productReference = B00000010000000000000001 /* DateNight.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		PR0000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = C10000010000000000000001 /* Build configuration list for PBXProject "DateNight" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			packageReferences = (
+				PL0000010000000000000001 /* XCLocalSwiftPackageReference "DateNightCore" */,
+			);
+			productRefGroup = G00000020000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* DateNight */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000160000000000000016 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* DateNightApp.swift in Sources */,
+				A10000020000000000000002 /* DateModels.swift in Sources */,
+				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
+				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A10000050000000000000005 /* MapSearchService.swift in Sources */,
+				A10000060000000000000006 /* CalendarService.swift in Sources */,
+				A10000070000000000000007 /* CoupleSyncService.swift in Sources */,
+				A10000080000000000000008 /* MainTabView.swift in Sources */,
+				A10000090000000000000009 /* DatePlannerView.swift in Sources */,
+				A10000100000000000000010 /* PlacePickerSheet.swift in Sources */,
+				A10000110000000000000011 /* RouteMapView.swift in Sources */,
+				A10000120000000000000012 /* AMCMovieDateView.swift in Sources */,
+				A10000130000000000000013 /* RatingsListView.swift in Sources */,
+				A10000140000000000000014 /* AddReviewSheet.swift in Sources */,
+				A10000150000000000000015 /* CoupleProfileView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
