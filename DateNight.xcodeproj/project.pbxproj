@@ -1,0 +1,126 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* DateNightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* DateNightApp.swift */; };
+		A10000020000000000000002 /* DateModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002 /* DateModels.swift */; };
+		A10000030000000000000003 /* PlaceCandidate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000003 /* PlaceCandidate.swift */; };
+		A10000040000000000000004 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000004 /* LocationManager.swift */; };
+		A10000050000000000000005 /* MapSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000005 /* MapSearchService.swift */; };
+		A10000060000000000000006 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000006 /* CalendarService.swift */; };
+		A10000070000000000000007 /* CoupleSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000007 /* CoupleSyncService.swift */; };
+		A10000080000000000000008 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000008 /* MainTabView.swift */; };
+		A10000090000000000000009 /* DatePlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000009 /* DatePlannerView.swift */; };
+		A10000100000000000000010 /* PlacePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000010 /* PlacePickerSheet.swift */; };
+		A10000110000000000000011 /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000011 /* RouteMapView.swift */; };
+		A10000120000000000000012 /* AMCMovieDateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000012 /* AMCMovieDateView.swift */; };
+		A10000130000000000000013 /* RatingsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000013 /* RatingsListView.swift */; };
+		A10000140000000000000014 /* AddReviewSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000014 /* AddReviewSheet.swift */; };
+		A10000150000000000000015 /* CoupleProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000015 /* CoupleProfileView.swift */; };
+		A10000160000000000000016 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000016 /* Assets.xcassets */; };
+		A10000170000000000000017 /* DateNightCore in Frameworks */ = {isa = PBXBuildFile; productRef = P10000010000000000000001 /* DateNightCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B00000010000000000000001 /* DateNight.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DateNight.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000010000000000000001 /* DateNightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateNightApp.swift; sourceTree = "<group>"; };
+		B10000020000000000000002 /* DateModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateModels.swift; sourceTree = "<group>"; };
+		B10000030000000000000003 /* PlaceCandidate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceCandidate.swift; sourceTree = "<group>"; };
+		B10000040000000000000004 /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		B10000050000000000000005 /* MapSearchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSearchService.swift; sourceTree = "<group>"; };
+		B10000060000000000000006 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		B10000070000000000000007 /* CoupleSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoupleSyncService.swift; sourceTree = "<group>"; };
+		B10000080000000000000008 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		B10000090000000000000009 /* DatePlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatePlannerView.swift; sourceTree = "<group>"; };
+		B10000100000000000000010 /* PlacePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacePickerSheet.swift; sourceTree = "<group>"; };
+		B10000110000000000000011 /* RouteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMapView.swift; sourceTree = "<group>"; };
+		B10000120000000000000012 /* AMCMovieDateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AMCMovieDateView.swift; sourceTree = "<group>"; };
+		B10000130000000000000013 /* RatingsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatingsListView.swift; sourceTree = "<group>"; };
+		B10000140000000000000014 /* AddReviewSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddReviewSheet.swift; sourceTree = "<group>"; };
+		B10000150000000000000015 /* CoupleProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoupleProfileView.swift; sourceTree = "<group>"; };
+		B10000160000000000000016 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B10000170000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000170000000000000017 /* DateNightCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* DateNight */,
+				G00000020000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000020000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B00000010000000000000001 /* DateNight.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* DateNight */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* DateNightApp.swift */,
+				B10000170000000000000017 /* Info.plist */,
+				B10000160000000000000016 /* Assets.xcassets */,
+				G10000020000000000000002 /* Models */,
+				G10000030000000000000003 /* Services */,
+				G10000040000000000000004 /* Views */,
+			);
+			path = DateNight;
+			sourceTree = "<group>";
+		};
+		G10000020000000000000002 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B10000020000000000000002 /* DateModels.swift */,
+				B10000030000000000000003 /* PlaceCandidate.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		G10000030000000000000003 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000004 /* LocationManager.swift */,
+				B10000050000000000000005 /* MapSearchService.swift */,
+				B10000060000000000000006 /* CalendarService.swift */,
+				B10000070000000000000007 /* CoupleSyncService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		G10000040000000000000004 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B10000080000000000000008 /* MainTabView.swift */,
+				G10000050000000000000005 /* Planner */,
+				G10000060000000000000006 /* MovieMode */,
+				G10000070000000000000007 /* Ratings */,
+				G10000080000000000000008 /* Couple */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000050000000000000005 /* Planner */ = {
+			isa = PBXGroup;
+			children = (
+				B10000090000000000000009 /* DatePlannerView.swift */,
