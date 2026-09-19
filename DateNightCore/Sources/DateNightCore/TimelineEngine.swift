@@ -29,3 +29,28 @@ public struct TimelineInput: Sendable {
     public var dinnerName: String
     public var eventName: String
 
+    public init(
+        order: DateOrder,
+        anchor: ScheduleAnchor,
+        anchorTime: Date,
+        dinnerDurationMinutes: Int = 75,
+        eventDurationMinutes: Int = 120,
+        bufferMinutes: Int = 15,
+        driveToFirstStopMinutes: Int = 15,
+        driveBetweenStopsMinutes: Int = 10,
+        dinnerName: String = "Dinner",
+        eventName: String = "Event"
+    ) {
+        self.order = order
+        self.anchor = anchor
+        self.anchorTime = anchorTime
+        self.dinnerDurationMinutes = max(15, dinnerDurationMinutes)
+        self.eventDurationMinutes = max(15, eventDurationMinutes)
+        self.bufferMinutes = max(0, bufferMinutes)
+        self.driveToFirstStopMinutes = max(0, driveToFirstStopMinutes)
+        self.driveBetweenStopsMinutes = max(0, driveBetweenStopsMinutes)
+        self.dinnerName = dinnerName
+        self.eventName = eventName
+    }
+}
+
