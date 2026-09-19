@@ -89,3 +89,27 @@ public struct TimelineStep: Identifiable, Equatable, Sendable {
         self.startTime = startTime
         self.endTime = endTime
     }
+}
+
+public struct ComputedTimeline: Equatable, Sendable {
+    public let leaveHomeAt: Date
+    public let finishAt: Date
+    public let steps: [TimelineStep]
+    public let warning: String?
+
+    public init(leaveHomeAt: Date, finishAt: Date, steps: [TimelineStep], warning: String?) {
+        self.leaveHomeAt = leaveHomeAt
+        self.finishAt = finishAt
+        self.steps = steps
+        self.warning = warning
+    }
+}
+
+public enum TimelineEngine {
+    /// Computes an ordered date-night schedule, working either backward from an event/showtime
+    /// or forward from a departure time.
+    public static func compute(_ input: TimelineInput, now: Date = Date()) -> ComputedTimeline {
+        func add(_ minutes: Int, to date: Date) -> Date {
+            date.addingTimeInterval(TimeInterval(minutes * 60))
+        }
+
