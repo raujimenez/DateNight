@@ -54,3 +54,38 @@ public struct TimelineInput: Sendable {
     }
 }
 
+public enum TimelineStepKind: String, Codable, Sendable {
+    case depart
+    case drive
+    case dinner
+    case buffer
+    case event
+}
+
+public struct TimelineStep: Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public let kind: TimelineStepKind
+    public let title: String
+    public let subtitle: String
+    public let startTime: Date
+    public let endTime: Date
+
+    public var durationMinutes: Int {
+        Int(round(endTime.timeIntervalSince(startTime) / 60.0))
+    }
+
+    public init(
+        id: UUID = UUID(),
+        kind: TimelineStepKind,
+        title: String,
+        subtitle: String,
+        startTime: Date,
+        endTime: Date
+    ) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.subtitle = subtitle
+        self.startTime = startTime
+        self.endTime = endTime
+    }
