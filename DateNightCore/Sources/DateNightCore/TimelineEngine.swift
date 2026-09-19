@@ -113,3 +113,32 @@ public enum TimelineEngine {
             date.addingTimeInterval(TimeInterval(minutes * 60))
         }
 
+        var steps: [TimelineStep] = []
+        let leaveAt: Date
+
+        switch (input.order, input.anchor) {
+        case (.dinnerThenEvent, .eventStart):
+            // Work backward from event start time
+            let eventStart = input.anchorTime
+            let eventEnd = add(input.eventDurationMinutes, to: eventStart)
+            let arriveAtEvent = add(-input.bufferMinutes, to: eventStart)
+            let leaveDinner = add(-input.driveBetweenStopsMinutes, to: arriveAtEvent)
+            let dinnerStart = add(-input.dinnerDurationMinutes, to: leaveDinner)
+            leaveAt = add(-input.driveToFirstStopMinutes, to: dinnerStart)
+
+            steps = [
+                TimelineStep(
+                    kind: .depart,
+                    title: "Leave for \(input.dinnerName)",
+                    subtitle: "\(input.driveToFirstStopMinutes) min drive",
+                    startTime: leaveAt,
+                    endTime: dinnerStart
+                ),
+                TimelineStep(
+                    kind: .dinner,
+                    title: input.dinnerName,
+                    subtitle: "\(input.dinnerDurationMinutes) min meal",
+                    startTime: dinnerStart,
+                    endTime: leaveDinner
+                ),
+                TimelineStep(
