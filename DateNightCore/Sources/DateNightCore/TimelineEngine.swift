@@ -196,3 +196,43 @@ public enum TimelineEngine {
                 )
             ]
 
+        case (.eventThenDinner, .eventStart):
+            // Anchor on event start; dinner happens after
+            let eventStart = input.anchorTime
+            let arriveAtEvent = add(-input.bufferMinutes, to: eventStart)
+            leaveAt = add(-input.driveToFirstStopMinutes, to: arriveAtEvent)
+            let eventEnd = add(input.eventDurationMinutes, to: eventStart)
+            let dinnerStart = add(input.driveBetweenStopsMinutes, to: eventEnd)
+            let dinnerEnd = add(input.dinnerDurationMinutes, to: dinnerStart)
+
+            steps = [
+                TimelineStep(
+                    kind: .depart,
+                    title: "Leave for \(input.eventName)",
+                    subtitle: "\(input.driveToFirstStopMinutes) min drive + \(input.bufferMinutes) min parking buffer",
+                    startTime: leaveAt,
+                    endTime: eventStart
+                ),
+                TimelineStep(
+                    kind: .event,
+                    title: input.eventName,
+                    subtitle: "\(input.eventDurationMinutes) min",
+                    startTime: eventStart,
+                    endTime: eventEnd
+                ),
+                TimelineStep(
+                    kind: .drive,
+                    title: "Head to \(input.dinnerName)",
+                    subtitle: "\(input.driveBetweenStopsMinutes) min drive",
+                    startTime: eventEnd,
+                    endTime: dinnerStart
+                ),
+                TimelineStep(
+                    kind: .dinner,
+                    title: input.dinnerName,
+                    subtitle: "\(input.dinnerDurationMinutes) min meal",
+                    startTime: dinnerStart,
+                    endTime: dinnerEnd
+                )
+            ]
+
