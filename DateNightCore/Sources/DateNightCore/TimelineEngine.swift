@@ -236,3 +236,24 @@ public enum TimelineEngine {
                 )
             ]
 
+        case (.eventThenDinner, .departure):
+            leaveAt = input.anchorTime
+            let eventStart = add(input.driveToFirstStopMinutes + input.bufferMinutes, to: leaveAt)
+            let eventEnd = add(input.eventDurationMinutes, to: eventStart)
+            let dinnerStart = add(input.driveBetweenStopsMinutes, to: eventEnd)
+            let dinnerEnd = add(input.dinnerDurationMinutes, to: dinnerStart)
+
+            steps = [
+                TimelineStep(
+                    kind: .depart,
+                    title: "Leave for \(input.eventName)",
+                    subtitle: "\(input.driveToFirstStopMinutes) min drive + \(input.bufferMinutes) min parking buffer",
+                    startTime: leaveAt,
+                    endTime: eventStart
+                ),
+                TimelineStep(
+                    kind: .event,
+                    title: input.eventName,
+                    subtitle: "\(input.eventDurationMinutes) min",
+                    startTime: eventStart,
+                    endTime: eventEnd
