@@ -165,3 +165,34 @@ public enum TimelineEngine {
             let eventStart = add(input.driveBetweenStopsMinutes + input.bufferMinutes, to: dinnerEnd)
             let eventEnd = add(input.eventDurationMinutes, to: eventStart)
 
+            steps = [
+                TimelineStep(
+                    kind: .depart,
+                    title: "Leave for \(input.dinnerName)",
+                    subtitle: "\(input.driveToFirstStopMinutes) min drive",
+                    startTime: leaveAt,
+                    endTime: dinnerStart
+                ),
+                TimelineStep(
+                    kind: .dinner,
+                    title: input.dinnerName,
+                    subtitle: "\(input.dinnerDurationMinutes) min meal",
+                    startTime: dinnerStart,
+                    endTime: dinnerEnd
+                ),
+                TimelineStep(
+                    kind: .drive,
+                    title: "Head to \(input.eventName)",
+                    subtitle: "\(input.driveBetweenStopsMinutes) min drive + \(input.bufferMinutes) min parking buffer",
+                    startTime: dinnerEnd,
+                    endTime: eventStart
+                ),
+                TimelineStep(
+                    kind: .event,
+                    title: input.eventName,
+                    subtitle: "\(input.eventDurationMinutes) min",
+                    startTime: eventStart,
+                    endTime: eventEnd
+                )
+            ]
+
