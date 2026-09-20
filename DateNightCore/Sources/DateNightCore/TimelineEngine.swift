@@ -142,3 +142,26 @@ public enum TimelineEngine {
                     endTime: leaveDinner
                 ),
                 TimelineStep(
+                    kind: .drive,
+                    title: "Head to \(input.eventName)",
+                    subtitle: "\(input.driveBetweenStopsMinutes) min drive + \(input.bufferMinutes) min parking buffer",
+                    startTime: leaveDinner,
+                    endTime: eventStart
+                ),
+                TimelineStep(
+                    kind: .event,
+                    title: input.eventName,
+                    subtitle: "\(input.eventDurationMinutes) min",
+                    startTime: eventStart,
+                    endTime: eventEnd
+                )
+            ]
+
+        case (.dinnerThenEvent, .departure):
+            // Work forward from leave-home time
+            leaveAt = input.anchorTime
+            let dinnerStart = add(input.driveToFirstStopMinutes, to: leaveAt)
+            let dinnerEnd = add(input.dinnerDurationMinutes, to: dinnerStart)
+            let eventStart = add(input.driveBetweenStopsMinutes + input.bufferMinutes, to: dinnerEnd)
+            let eventEnd = add(input.eventDurationMinutes, to: eventStart)
+
