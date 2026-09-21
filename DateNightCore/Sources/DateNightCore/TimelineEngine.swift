@@ -257,3 +257,32 @@ public enum TimelineEngine {
                     subtitle: "\(input.eventDurationMinutes) min",
                     startTime: eventStart,
                     endTime: eventEnd
+                ),
+                TimelineStep(
+                    kind: .drive,
+                    title: "Head to \(input.dinnerName)",
+                    subtitle: "\(input.driveBetweenStopsMinutes) min drive",
+                    startTime: eventEnd,
+                    endTime: dinnerStart
+                ),
+                TimelineStep(
+                    kind: .dinner,
+                    title: input.dinnerName,
+                    subtitle: "\(input.dinnerDurationMinutes) min meal",
+                    startTime: dinnerStart,
+                    endTime: dinnerEnd
+                )
+            ]
+        }
+
+        var warning: String?
+        if leaveAt < now.addingTimeInterval(-60) {
+            warning = "Tight schedule: you'd need to have already left! Try a quicker dinner or a later showtime."
+        } else if input.bufferMinutes < 10 {
+            warning = "Less than 10 minutes of parking buffer—consider adding a bit more cushion."
+        }
+
+        let finishAt = steps.last?.endTime ?? leaveAt
+        return ComputedTimeline(leaveHomeAt: leaveAt, finishAt: finishAt, steps: steps, warning: warning)
+    }
+}
