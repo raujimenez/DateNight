@@ -43,3 +43,21 @@ public enum RouteProximityEngine {
         let withStop = distanceMiles(from: origin, to: stop) + distanceMiles(from: stop, to: destination)
         return max(0.0, withStop - direct)
     }
+
+    /// Samples `count` evenly spaced waypoints between `origin` and `destination` (excluding endpoints)
+    /// to query MapKit for restaurants "along the way".
+    public static func sampleCorridorPoints(
+        from origin: GeoCoordinate,
+        to destination: GeoCoordinate,
+        count: Int = 3
+    ) -> [GeoCoordinate] {
+        guard count > 0 else { return [] }
+        return (1...count).map { index in
+            let t = Double(index) / Double(count + 1)
+            return GeoCoordinate(
+                latitude: origin.latitude + (destination.latitude - origin.latitude) * t,
+                longitude: origin.longitude + (destination.longitude - origin.longitude) * t
+            )
+        }
+    }
+
