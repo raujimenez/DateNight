@@ -61,3 +61,24 @@ public enum RouteProximityEngine {
         }
     }
 
+    /// Returns true if a restaurant satisfies either "Near Event" or "Along the Way" constraints.
+    public static func isConvenient(
+        candidate: GeoCoordinate,
+        origin: GeoCoordinate?,
+        event: GeoCoordinate,
+        mode: DiningProximityMode,
+        maxMiles: Double
+    ) -> Bool {
+        switch mode {
+        case .nearEvent:
+            return distanceMiles(from: candidate, to: event) <= maxMiles
+        case .alongTheWay:
+            guard let origin else {
+                return distanceMiles(from: candidate, to: event) <= maxMiles
+            }
+            let detour = detourMiles(from: origin, via: candidate, to: event)
+            let nearEvent = distanceMiles(from: candidate, to: event) <= maxMiles
+            return detour <= maxMiles || nearEvent
+        }
+    }
+}
