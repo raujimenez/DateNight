@@ -46,3 +46,29 @@ public struct RandomizerCandidate: Identifiable, Equatable, Sendable {
     }
 }
 
+public struct RandomizerOptions: Sendable {
+    public var newSpotsOnly: Bool
+    public var localOnly: Bool
+    public var excludeIds: Set<String>
+
+    public init(
+        newSpotsOnly: Bool = true,
+        localOnly: Bool = true,
+        excludeIds: Set<String> = []
+    ) {
+        self.newSpotsOnly = newSpotsOnly
+        self.localOnly = localOnly
+        self.excludeIds = excludeIds
+    }
+}
+
+public enum RandomizerEngine {
+    /// Common national fast-food / casual chains used to support "Local Gems Only".
+    public static let commonChains: Set<String> = [
+        "mcdonald's", "burger king", "wendy's", "taco bell", "subway",
+        "chick-fil-a", "chipotle", "panda express", "olive garden",
+        "applebee's", "chili's", "domino's", "pizza hut", "papa john's",
+        "starbucks", "dunkin'", "popeyes", "kfc", "sonic", "whataburger",
+        "in-n-out", "five guys", "panera bread", "buffalo wild wings"
+    ]
+
