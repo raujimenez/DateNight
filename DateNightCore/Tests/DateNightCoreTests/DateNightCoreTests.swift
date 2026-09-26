@@ -73,3 +73,20 @@ struct DateNightCoreTests {
             maxMiles: 3.0
         ))
     }
+
+    @Test("Randomizer respects New Spots Only, Local Only, and Partner Skip")
+    func testRandomizerFiltering() {
+        let spots = [
+            RandomizerCandidate(id: "1", name: "Chili's", category: "American", isChain: true),
+            RandomizerCandidate(id: "2", name: "Old Favorite", category: "Tacos", previouslyVisited: true),
+            RandomizerCandidate(id: "3", name: "Partner Disliked", category: "Sushi", partnerSentiment: .skip),
+            RandomizerCandidate(id: "4", name: "Hidden Gem Ramen", category: "Ramen", isChain: false, previouslyVisited: false)
+        ]
+
+        let eligible = RandomizerEngine.eligibleCandidates(
+            from: spots,
+            options: RandomizerOptions(newSpotsOnly: true, localOnly: true)
+        )
+        #expect(eligible.map(\.id) == ["4"])
+    }
+}
