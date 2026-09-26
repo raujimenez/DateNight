@@ -100,3 +100,26 @@ public enum RandomizerEngine {
         if yours == 0 || partners == 0 { return 0 }
         return (yours + partners) / 2.0
     }
+
+    /// Picks a weighted random candidate using the provided random number generator.
+    public static func pickRandom<G: RandomNumberGenerator>(
+        from all: [RandomizerCandidate],
+        options: RandomizerOptions,
+        using generator: inout G
+    ) -> RandomizerCandidate? {
+        let pool = eligibleCandidates(from: all, options: options)
+        guard !pool.isEmpty else { return nil }
+
+        let weights = pool.map { max(0.1, coupleWeight(for: $0)) }
+        let total = weights.reduce(0, +)
+        var threshold = Double.random(in: 0..<total, using: &generator)
+
+        for (item, weight) in zip(pool, weights) {
+            threshold -= weight
+            if threshold <= 0 {
+                return item
+            }
+        }
+        return pool.last
+    }
+}
