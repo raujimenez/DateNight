@@ -46,3 +46,30 @@ struct DateNightCoreTests {
             driveBetweenStopsMinutes: 10
         )
 
+        let timeline = TimelineEngine.compute(input, now: now)
+        #expect(timeline.warning != nil)
+    }
+
+    @Test("En-route proximity allows stops along the corridor with minimal detour")
+    func testEnRouteProximity() {
+        // Euless -> Dallas corridor roughly along 183
+        let home = GeoCoordinate(latitude: 32.8371, longitude: -97.0819)
+        let event = GeoCoordinate(latitude: 32.7875, longitude: -96.8085)
+        let onTheWay = GeoCoordinate(latitude: 32.8150, longitude: -96.9450)
+        let wayOffRoute = GeoCoordinate(latitude: 33.1500, longitude: -97.1000)
+
+        #expect(RouteProximityEngine.isConvenient(
+            candidate: onTheWay,
+            origin: home,
+            event: event,
+            mode: .alongTheWay,
+            maxMiles: 3.0
+        ))
+        #expect(!RouteProximityEngine.isConvenient(
+            candidate: wayOffRoute,
+            origin: home,
+            event: event,
+            mode: .alongTheWay,
+            maxMiles: 3.0
+        ))
+    }
