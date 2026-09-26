@@ -72,3 +72,31 @@ public enum RandomizerEngine {
         "in-n-out", "five guys", "panera bread", "buffalo wild wings"
     ]
 
+    public static func looksLikeChain(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return commonChains.contains { lower.contains($0) }
+    }
+
+    /// Filters candidates according to user toggles and couple preferences (always excludes
+    /// spots either partner marked as `.skip`).
+    public static func eligibleCandidates(
+        from all: [RandomizerCandidate],
+        options: RandomizerOptions
+    ) -> [RandomizerCandidate] {
+        all.filter { item in
+            if options.excludeIds.contains(item.id) { return false }
+            if item.yourSentiment == .skip || item.partnerSentiment == .skip { return false }
+            if options.newSpotsOnly && item.previouslyVisited { return false }
+            if options.localOnly && item.isChain { return false }
+            return true
+        }
+    }
+
+    /// Computes a couple-weighted score so spots both partners love are surfaced more often
+    /// when revisiting, while unvisited spots get a neutral-positive discovery weight.
+    public static func coupleWeight(for candidate: RandomizerCandidate) -> Double {
+        let yours = candidate.yourSentiment?.weight ?? 1.2
+        let partners = candidate.partnerSentiment?.weight ?? 1.2
+        if yours == 0 || partners == 0 { return 0 }
+        return (yours + partners) / 2.0
+    }
