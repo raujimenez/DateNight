@@ -23,3 +23,26 @@ struct DateNightCoreTests {
             eventName: "AMC Parks at Arlington"
         )
 
+        let timeline = TimelineEngine.compute(input, now: now)
+        // Total time before event = 15 (buffer) + 10 (drive between) + 75 (dinner) + 20 (drive to dinner) = 120 min
+        let expectedLeave = eventStart.addingTimeInterval(-120 * 60)
+        #expect(timeline.leaveHomeAt == expectedLeave)
+        #expect(timeline.steps.count == 4)
+        #expect(timeline.warning == nil)
+    }
+
+    @Test("Tight schedule triggers warning when leave time is in the past")
+    func testTightScheduleWarning() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let eventStart = now.addingTimeInterval(30 * 60) // only 30 min from now
+
+        let input = TimelineInput(
+            order: .dinnerThenEvent,
+            anchor: .eventStart,
+            anchorTime: eventStart,
+            dinnerDurationMinutes: 75,
+            bufferMinutes: 15,
+            driveToFirstStopMinutes: 15,
+            driveBetweenStopsMinutes: 10
+        )
+
