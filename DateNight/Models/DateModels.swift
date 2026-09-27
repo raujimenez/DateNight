@@ -109,3 +109,32 @@ final class FoodReview {
     var partnerDish: String = ""
     var partnerNotes: String = ""
 
+    init(
+        placeId: String,
+        placeName: String,
+        cuisine: String = "",
+        address: String = "",
+        visitedAt: Date = Date(),
+        yourSentiment: Sentiment = .liked,
+        yourStars: Int = 4,
+        yourDish: String = "",
+        yourNotes: String = "",
+        partnerSentiment: Sentiment = .liked,
+        partnerStars: Int = 4,
+        partnerDish: String = "",
+        partnerNotes: String = ""
+    ) {
+        self.placeId = placeId
+        self.placeName = placeName
+        self.cuisine = cuisine
+        self.address = address
+        self.visitedAt = visitedAt
+        self.yourSentimentRaw = yourSentiment.rawValue
+        self.yourStars = yourStars
+        self.yourDish = yourDish
+        self.yourNotes = yourNotes
+        self.partnerSentimentRaw = partnerSentiment.rawValue
+        self.partnerStars = partnerStars
+        self.partnerDish = partnerDish
+        self.partnerNotes = partnerNotes
+    }
