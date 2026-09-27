@@ -53,3 +53,30 @@ final class DatePlan {
         bufferMinutes: Int = 15,
         driveToFirstMinutes: Int = 15,
         driveBetweenMinutes: Int = 10
+    ) {
+        self.title = title
+        self.scheduledDate = scheduledDate
+        self.orderRaw = order.rawValue
+        self.anchorRaw = anchor.rawValue
+        self.isMovieDate = isMovieDate
+        self.dinnerName = dinnerName
+        self.dinnerAddress = dinnerAddress
+        self.dinnerLatitude = dinnerLatitude
+        self.dinnerLongitude = dinnerLongitude
+        self.dinnerDurationMinutes = dinnerDurationMinutes
+        self.eventName = eventName
+        self.eventAddress = eventAddress
+        self.eventLatitude = eventLatitude
+        self.eventLongitude = eventLongitude
+        self.eventDurationMinutes = eventDurationMinutes
+        self.movieTitle = movieTitle
+        self.bufferMinutes = bufferMinutes
+        self.driveToFirstMinutes = driveToFirstMinutes
+        self.driveBetweenMinutes = driveBetweenMinutes
+    }
+
+    var order: DateOrder {
+        get { DateOrder(rawValue: orderRaw) ?? .dinnerThenEvent }
+        set { orderRaw = newValue.rawValue }
+    }
+
