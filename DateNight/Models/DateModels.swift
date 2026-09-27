@@ -80,3 +80,32 @@ final class DatePlan {
         set { orderRaw = newValue.rawValue }
     }
 
+    var anchor: ScheduleAnchor {
+        get { ScheduleAnchor(rawValue: anchorRaw) ?? .eventStart }
+        set { anchorRaw = newValue.rawValue }
+    }
+}
+
+/// Post-date food & restaurant rating logged locally in SwiftData, with separate fields
+/// for both partners so you can see what she liked/disliked and what you ordered.
+@Model
+final class FoodReview {
+    var id: UUID = UUID()
+    var placeId: String = ""
+    var placeName: String = ""
+    var cuisine: String = ""
+    var address: String = ""
+    var visitedAt: Date = Date()
+
+    // Your rating & dish
+    var yourSentimentRaw: String = Sentiment.liked.rawValue
+    var yourStars: Int = 4
+    var yourDish: String = ""
+    var yourNotes: String = ""
+
+    // Partner's rating & dish
+    var partnerSentimentRaw: String = Sentiment.liked.rawValue
+    var partnerStars: Int = 4
+    var partnerDish: String = ""
+    var partnerNotes: String = ""
+
