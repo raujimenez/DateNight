@@ -28,3 +28,28 @@ final class DatePlan {
     var eventDurationMinutes: Int = 120
     var movieTitle: String = ""
 
+    var bufferMinutes: Int = 15
+    var driveToFirstMinutes: Int = 15
+    var driveBetweenMinutes: Int = 10
+    var isCompleted: Bool = false
+
+    init(
+        title: String = "Date Night",
+        scheduledDate: Date = Date(),
+        order: DateOrder = .dinnerThenEvent,
+        anchor: ScheduleAnchor = .eventStart,
+        isMovieDate: Bool = false,
+        dinnerName: String = "",
+        dinnerAddress: String = "",
+        dinnerLatitude: Double = 0,
+        dinnerLongitude: Double = 0,
+        dinnerDurationMinutes: Int = 75,
+        eventName: String = "",
+        eventAddress: String = "",
+        eventLatitude: Double = 0,
+        eventLongitude: Double = 0,
+        eventDurationMinutes: Int = 120,
+        movieTitle: String = "",
+        bufferMinutes: Int = 15,
+        driveToFirstMinutes: Int = 15,
+        driveBetweenMinutes: Int = 10
