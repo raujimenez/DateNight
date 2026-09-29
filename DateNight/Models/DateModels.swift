@@ -138,3 +138,29 @@ final class FoodReview {
         self.partnerDish = partnerDish
         self.partnerNotes = partnerNotes
     }
+
+    var yourSentiment: Sentiment {
+        get { Sentiment(rawValue: yourSentimentRaw) ?? .liked }
+        set { yourSentimentRaw = newValue.rawValue }
+    }
+
+    var partnerSentiment: Sentiment {
+        get { Sentiment(rawValue: partnerSentimentRaw) ?? .liked }
+        set { partnerSentimentRaw = newValue.rawValue }
+    }
+}
+
+/// Shared couple profile storing names, dining preferences, and AMC A-List defaults.
+@Model
+final class CoupleProfile {
+    var id: UUID = UUID()
+    var yourName: String = "You"
+    var partnerName: String = "Partner"
+    var partnerFavoriteCuisines: String = "Tacos, Ramen, Italian"
+    var partnerDislikes: String = ""
+    var defaultMaxDetourMiles: Double = 3.5
+    var defaultDinnerMinutes: Int = 75
+    var defaultMovieDinnerMinutes: Int = 50
+    var defaultBufferMinutes: Int = 15
+    var pairCode: String = String(UUID().uuidString.prefix(6)).uppercased()
+
