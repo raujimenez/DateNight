@@ -55,3 +55,34 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
         return "~$45–$75 for 2"
     }
 
+    func withCustomParkingPin(_ newCoordinate: CLLocationCoordinate2D) -> PlaceCandidate {
+        PlaceCandidate(
+            id: id,
+            name: name,
+            category: category,
+            address: address,
+            latitude: newCoordinate.latitude,
+            longitude: newCoordinate.longitude,
+            phoneNumber: phoneNumber,
+            url: url,
+            distanceMiles: distanceMiles,
+            detourMiles: detourMiles,
+            isChain: isChain,
+            isCustomParkingPin: true,
+            rating: rating,
+            reviewCount: reviewCount,
+            priceLevel: priceLevel,
+            photoURL: photoURL
+        )
+    }
+
+    /// Opens turn-by-turn directions in Apple Maps.
+    func openInAppleMaps() {
+        let placemark = MKPlacemark(coordinate: coordinate)
+        let mapItem = MKMapItem(placemark: placemark)
+        mapItem.name = isCustomParkingPin ? "\(name) (Parking)" : name
+        mapItem.openInMaps(launchOptions: [
+            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
+        ])
+    }
+
