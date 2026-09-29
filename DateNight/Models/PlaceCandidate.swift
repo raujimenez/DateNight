@@ -28,3 +28,30 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
     var geoCoordinate: GeoCoordinate {
         GeoCoordinate(latitude: latitude, longitude: longitude)
     }
+
+    /// Estimated dinner cost for two people (tax & tip included), derived from Google Places
+    /// price tier when available or inferred cleanly from cuisine/category.
+    var estimatedCostForTwo: String {
+        if let priceLevel {
+            switch priceLevel {
+            case "$": return "~$25–$40 for 2"
+            case "$$": return "~$50–$80 for 2"
+            case "$$$": return "~$95–$145 for 2"
+            case "$$$$": return "~$160+ for 2"
+            default: break
+            }
+        }
+
+        let text = "\(name) \(category)".lowercased()
+        if text.contains("steak") || text.contains("chophouse") || text.contains("omakase") || text.contains("fine") {
+            return "~$110–$170 for 2"
+        }
+        if text.contains("sushi") || text.contains("italian") || text.contains("tapas") || text.contains("seafood") || text.contains("wine") || text.contains("bistro") {
+            return "~$65–$100 for 2"
+        }
+        if text.contains("taco") || text.contains("ramen") || text.contains("burger") || text.contains("pho") || text.contains("pizza") || text.contains("bbq") || text.contains("cafe") || text.contains("bakery") || text.contains("boba") || text.contains("dessert") {
+            return "~$30–$50 for 2"
+        }
+        return "~$45–$75 for 2"
+    }
+
