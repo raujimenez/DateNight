@@ -164,3 +164,30 @@ final class CoupleProfile {
     var defaultBufferMinutes: Int = 15
     var pairCode: String = String(UUID().uuidString.prefix(6)).uppercased()
 
+    init(
+        yourName: String = "You",
+        partnerName: String = "Partner"
+    ) {
+        self.yourName = yourName
+        self.partnerName = partnerName
+    }
+}
+
+/// Favorite nearby AMC theater saved for one-tap Movie & Food dates.
+@Model
+final class FavoriteTheater {
+    var id: UUID = UUID()
+    var name: String = ""
+    var address: String = ""
+    var latitude: Double = 0
+    var longitude: Double = 0
+    var isDefault: Bool = false
+
+    init(name: String, address: String, latitude: Double, longitude: Double, isDefault: Bool = false) {
+        self.name = name
+        self.address = address
+        self.latitude = latitude
+        self.longitude = longitude
+        self.isDefault = isDefault
+    }
+}
