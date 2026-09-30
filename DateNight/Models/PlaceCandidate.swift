@@ -86,3 +86,39 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
         ])
     }
 
+    func toMapItem() -> MKMapItem {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
+        item.name = isCustomParkingPin ? "\(name) (Parking)" : name
+        return item
+    }
+
+    /// Opens a multi-stop driving route (Current Location -> Stop 1 -> Stop 2) in Apple Maps.
+    @MainActor
+    static func openMultiStopInAppleMaps(first: PlaceCandidate?, second: PlaceCandidate?) {
+        let stops = [first, second].compactMap { $0 }
+        guard !stops.isEmpty else { return }
+        if stops.count == 1 {
+            stops[0].openInAppleMaps()
+            return
+        }
+        let items = [MKMapItem.forCurrentLocation()] + stops.map { $0.toMapItem() }
+        MKMapItem.openMaps(with: items, launchOptions: [
+            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving
+        ])
+    }
+
+    /// Opens a multi-stop driving route (Current Location -> Stop 1 -> Stop 2) in Google Maps.
+    @MainActor
+    static func openMultiStopInGoogleMaps(first: PlaceCandidate?, second: PlaceCandidate?) {
+        let stops = [first, second].compactMap { $0 }
+        guard !stops.isEmpty else { return }
+
+        let urlString: String
+        if stops.count == 1 {
+            let dest = stops[0]
+            urlString = "https://www.google.com/maps/dir/?api=1&destination=\(dest.latitude),\(dest.longitude)&travelmode=driving"
+        } else {
+            let wp = stops[0]
+            let dest = stops[1]
+            urlString = "https://www.google.com/maps/dir/?api=1&waypoints=\(wp.latitude),\(wp.longitude)&destination=\(dest.latitude),\(dest.longitude)&travelmode=driving"
+        }
