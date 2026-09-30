@@ -177,3 +177,38 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
             }
         }
     }
+}
+
+enum EventFinderCategory: String, CaseIterable, Identifiable {
+    case liveMusic = "Live Music"
+    case comedy = "Comedy Club"
+    case cocktailBar = "Cocktail Bar"
+    case escapeRoom = "Escape Room"
+    case bowling = "Bowling"
+    case miniGolf = "Mini Golf"
+    case arcade = "Arcade Bar"
+    case jazzLounge = "Jazz Lounge"
+    case artGallery = "Art Gallery"
+    case museum = "Museum"
+    case potteryPaint = "Pottery & Paint"
+    case axeThrowing = "Axe Throwing"
+    case topgolf = "Golf & Games"
+    case breweryWinery = "Brewery & Wine"
+    case dessertBoba = "Dessert & Boba"
+    case botanicalGarden = "Botanical Garden"
+    case nightMarket = "Boardwalk & Plaza"
+    case movies = "AMC Theatre"
+
+    var id: String { rawValue }
+
+    var searchQuery: String {
+        switch self {
+        case .comedy: return "comedy"
+        case .jazzLounge: return "jazz"
+        case .potteryPaint: return "pottery"
+        case .topgolf: return "Topgolf"
+        case .breweryWinery: return "brewery"
+        case .dessertBoba: return "dessert"
+        case .nightMarket: return "park"
+        default: return rawValue
+        }
