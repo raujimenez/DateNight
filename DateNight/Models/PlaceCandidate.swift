@@ -122,3 +122,30 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
             let dest = stops[1]
             urlString = "https://www.google.com/maps/dir/?api=1&waypoints=\(wp.latitude),\(wp.longitude)&destination=\(dest.latitude),\(dest.longitude)&travelmode=driving"
         }
+
+        if let url = URL(string: urlString) {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    /// Direct Google Street View link as a fallback if Apple Look Around has no imagery for a spot.
+    var googleStreetViewURL: URL? {
+        URL(string: "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=\(latitude),\(longitude)")
+    }
+
+    /// Opens this place directly in Google Maps (app if installed, otherwise web) for photos & reviews.
+    var googleMapsURL: URL? {
+        let query = "\(name) \(address)".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
+        return URL(string: "https://www.google.com/maps/search/?api=1&query=\(query)")
+    }
+
+    /// Opens turn-by-turn driving directions directly in Google Maps.
+    var googleMapsDirectionsURL: URL? {
+        URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(latitude),\(longitude)&travelmode=driving")
+    }
+
+    /// Search string for TikTok food reviews of this spot.
+    var tiktokSearchQuery: String {
+        let city = address.split(separator: " ").dropFirst(2).joined(separator: " ")
+        return "\(name) \(city) food review".trimmingCharacters(in: .whitespaces)
+    }
