@@ -149,3 +149,31 @@ struct PlaceCandidate: Identifiable, Hashable, Sendable {
         let city = address.split(separator: " ").dropFirst(2).joined(separator: " ")
         return "\(name) \(city) food review".trimmingCharacters(in: .whitespaces)
     }
+
+    /// Web fallback URL for TikTok search.
+    var tiktokReviewsURL: URL? {
+        let encoded = tiktokSearchQuery.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
+        return URL(string: "https://www.tiktok.com/search?q=\(encoded)")
+    }
+
+    /// Launches the native TikTok iOS app directly (copying the search query to the clipboard
+    /// as a backup since TikTok's iOS custom URL scheme ignores keyword parameters on some versions).
+    @MainActor
+    func openTikTokReviews() {
+        UIPasteboard.general.string = tiktokSearchQuery
+        let encoded = tiktokSearchQuery.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
+
+        let candidates: [URL?] = [
+            URL(string: "snssdk1233://search?keyword=\(encoded)"),
+            URL(string: "snssdk1233://"),
+            URL(string: "tiktok://"),
+            tiktokReviewsURL
+        ]
+
+        for url in candidates.compactMap({ $0 }) {
+            if url.scheme == "https" || UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+                return
+            }
+        }
+    }
