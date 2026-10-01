@@ -212,3 +212,28 @@ enum EventFinderCategory: String, CaseIterable, Identifiable {
         case .nightMarket: return "park"
         default: return rawValue
         }
+    }
+
+    var icon: String {
+        switch self {
+        case .liveMusic: return "music.mic"
+        case .comedy: return "theatermasks"
+        case .cocktailBar: return "wineglass"
+        case .escapeRoom: return "key.fill"
+        case .bowling: return "figure.bowling"
+        case .miniGolf: return "figure.golf"
+        case .arcade: return "gamecontroller"
+        case .jazzLounge: return "music.note"
+        case .artGallery: return "paintpalette"
+        case .museum: return "building.columns"
+        case .potteryPaint: return "paintbrush"
+        case .axeThrowing: return "target"
+        case .topgolf: return "flag.fill"
+        case .breweryWinery: return "mug.fill"
+        case .dessertBoba: return "cup.and.saucer.fill"
+        case .botanicalGarden: return "leaf.fill"
+        case .nightMarket: return "sparkles"
+        case .movies: return "film"
+        }
+    }
+}
