@@ -42,3 +42,29 @@ final class MapSearchService {
             }
         }
 
+        let trimmedKey = googlePlacesAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedKey.isEmpty {
+            if let googleResults = try? await searchDiningWithGooglePlaces(
+                query: query,
+                origin: origin,
+                event: event,
+                mode: mode,
+                maxMiles: maxMiles,
+                actualRoute: actualRoute,
+                sampleCenters: routeSampleCoords,
+                apiKey: trimmedKey
+            ), !googleResults.isEmpty {
+                return googleResults
+            }
+        }
+
+        // Expand corridor acceptance slightly so surrounding neighborhoods along the entire route are included
+        let effectiveMaxMiles = mode == .alongTheWay ? max(maxMiles, 3.0) : maxMiles
+        // MKLocalPointsOfInterestRequest supports radius up to 10,000 meters (~6.2 mi)
+        let waypointRadiusMeters = min(9500.0, max(2400.0, effectiveMaxMiles * 1609.34))
+        let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let isGenericDiningQuery = trimmedQuery.isEmpty || trimmedQuery == "restaurant" || trimmedQuery == "restaurants" || trimmedQuery == "best local restaurant"
+
+        var seenIds = Set<String>()
+        var buckets: [[(place: PlaceCandidate, offRouteMiles: Double)]] = Array(repeating: [], count: max(1, routeSampleCoords.count))
+
