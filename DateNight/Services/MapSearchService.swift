@@ -23,3 +23,22 @@ final class MapSearchService {
         var actualRoute: MKRoute? = nil
         var routeSampleCoords: [GeoCoordinate] = [event]
 
+        if mode == .alongTheWay, let origin {
+            let startCoord = CLLocationCoordinate2D(latitude: origin.latitude, longitude: origin.longitude)
+            let endCoord = CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude)
+            let directMiles = RouteProximityEngine.distanceMiles(from: origin, to: event)
+
+            if directMiles > 0.5 {
+                let routeResult = await drivingRoute(from: startCoord, to: endCoord)
+                actualRoute = routeResult.route
+                if let route = actualRoute {
+                    let sampled = Self.samplePolylinePoints(route: route, fractions: [0.12, 0.32, 0.52, 0.72, 0.92])
+                    if !sampled.isEmpty {
+                        routeSampleCoords = sampled.map { GeoCoordinate(latitude: $0.latitude, longitude: $0.longitude) }
+                    }
+                } else {
+                    routeSampleCoords = RouteProximityEngine.sampleCorridorPoints(from: origin, to: event, count: 5)
+                }
+            }
+        }
+
