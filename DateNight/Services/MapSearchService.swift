@@ -94,3 +94,18 @@ final class MapSearchService {
                 if #available(iOS 18.0, *) {
                     request.regionPriority = .required
                 }
+                if let response = try? await MKLocalSearch(request: request).start() {
+                    mapItems = response.mapItems
+                } else {
+                    continue
+                }
+            }
+
+            for item in mapItems {
+                let coord = item.placemark.coordinate
+                let geo = GeoCoordinate(latitude: coord.latitude, longitude: coord.longitude)
+                let distToEvent = RouteProximityEngine.distanceMiles(from: geo, to: event)
+
+                let offRouteMiles: Double
+                let bucketIndex: Int
+
