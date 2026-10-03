@@ -68,3 +68,29 @@ final class MapSearchService {
         var seenIds = Set<String>()
         var buckets: [[(place: PlaceCandidate, offRouteMiles: Double)]] = Array(repeating: [], count: max(1, routeSampleCoords.count))
 
+        for (zoneIndex, center) in routeSampleCoords.enumerated() {
+            let centerCoord = CLLocationCoordinate2D(latitude: center.latitude, longitude: center.longitude)
+            let mapItems: [MKMapItem]
+
+            if isGenericDiningQuery {
+                // MKLocalPointsOfInterestRequest strictly searches INSIDE (centerCoord, radius)
+                // and NEVER biases back to the device's current GPS origin!
+                let poiRequest = MKLocalPointsOfInterestRequest(center: centerCoord, radius: waypointRadiusMeters)
+                poiRequest.pointOfInterestFilter = MKPointOfInterestFilter(including: [.restaurant, .cafe, .bakery])
+                if let response = try? await MKLocalSearch(request: poiRequest).start() {
+                    mapItems = response.mapItems
+                } else {
+                    continue
+                }
+            } else {
+                let request = MKLocalSearch.Request()
+                request.naturalLanguageQuery = query
+                request.resultTypes = .pointOfInterest
+                request.region = MKCoordinateRegion(
+                    center: centerCoord,
+                    latitudinalMeters: waypointRadiusMeters * 2,
+                    longitudinalMeters: waypointRadiusMeters * 2
+                )
+                if #available(iOS 18.0, *) {
+                    request.regionPriority = .required
+                }
