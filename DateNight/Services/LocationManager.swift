@@ -30,3 +30,24 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         return GeoCoordinate(latitude: loc.latitude, longitude: loc.longitude)
     }
 
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in
+            self.authorizationStatus = status
+            if status == .authorizedWhenInUse || status == .authorizedAlways {
+                self.manager.requestLocation()
+            }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let coord = locations.last?.coordinate else { return }
+        Task { @MainActor in
+            self.currentLocation = coord
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        // Fallback handled gracefully by UI (defaults to user's region / DFW if simulator has no location)
+    }
+}
