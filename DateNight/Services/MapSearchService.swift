@@ -109,3 +109,26 @@ final class MapSearchService {
                 let offRouteMiles: Double
                 let bucketIndex: Int
 
+                if mode == .alongTheWay, let route = actualRoute {
+                    let metric = Self.distanceToRoute(candidate: coord, route: route)
+                    offRouteMiles = metric.distanceMiles
+                    guard offRouteMiles <= effectiveMaxMiles else { continue }
+                    // Assign to the route segment bucket (0..4) where this spot actually sits along the drive
+                    bucketIndex = min(buckets.count - 1, max(0, Int(metric.progress * Double(buckets.count))))
+                } else {
+                    guard RouteProximityEngine.isConvenient(
+                        candidate: geo,
+                        origin: origin,
+                        event: event,
+                        mode: mode,
+                        maxMiles: effectiveMaxMiles
+                    ) else { continue }
+                    offRouteMiles = origin.map { RouteProximityEngine.detourMiles(from: $0, via: geo, to: event) } ?? distToEvent
+                    bucketIndex = min(zoneIndex, buckets.count - 1)
+                }
+
+                let name = item.name ?? "Restaurant"
+                let address = Self.formatAddress(item.placemark)
+                let id = "\(name.lowercased())|\(round(coord.latitude * 1000))|\(round(coord.longitude * 1000))"
+                guard seenIds.insert(id).inserted else { continue }
+
