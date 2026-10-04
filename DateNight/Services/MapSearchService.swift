@@ -132,3 +132,27 @@ final class MapSearchService {
                 let id = "\(name.lowercased())|\(round(coord.latitude * 1000))|\(round(coord.longitude * 1000))"
                 guard seenIds.insert(id).inserted else { continue }
 
+                let candidate = PlaceCandidate(
+                    id: id,
+                    name: name,
+                    category: item.pointOfInterestCategory?.rawValue
+                        .replacingOccurrences(of: "MKPOICategory", with: "") ?? "Restaurant",
+                    address: address,
+                    latitude: coord.latitude,
+                    longitude: coord.longitude,
+                    phoneNumber: item.phoneNumber,
+                    url: item.url,
+                    distanceMiles: distToEvent,
+                    detourMiles: mode == .alongTheWay ? offRouteMiles : nil,
+                    isChain: RandomizerEngine.looksLikeChain(name)
+                )
+                buckets[bucketIndex].append((candidate, offRouteMiles))
+            }
+        }
+
+        if mode == .alongTheWay {
+            // Sort each corridor zone internally by closeness to the route, then round-robin interleave
+            // across ALL 5 zones so results span the entire drive instead of clustering in one area!
+            let sortedBuckets = buckets.map { zone in
+                zone.sorted { $0.offRouteMiles < $1.offRouteMiles }.map(\.place)
+            }
