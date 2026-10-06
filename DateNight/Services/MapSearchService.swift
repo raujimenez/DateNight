@@ -207,3 +207,20 @@ final class MapSearchService {
                 ]
             ]
 
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(apiKey, forHTTPHeaderField: "X-Goog-Api-Key")
+            request.setValue(
+                "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.priceLevel,places.primaryTypeDisplayName,places.photos",
+                forHTTPHeaderField: "X-Goog-FieldMask"
+            )
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+            guard let (data, response) = try? await URLSession.shared.data(for: request),
+                  let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  let decoded = try? JSONDecoder().decode(GooglePlacesSearchResponse.self, from: data) else {
+                continue
+            }
+
