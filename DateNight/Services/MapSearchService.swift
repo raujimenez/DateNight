@@ -156,3 +156,26 @@ final class MapSearchService {
             let sortedBuckets = buckets.map { zone in
                 zone.sorted { $0.offRouteMiles < $1.offRouteMiles }.map(\.place)
             }
+            return Self.interleaveBuckets(sortedBuckets, limit: 35)
+        } else {
+            return buckets
+                .flatMap { $0 }
+                .sorted { ($0.place.distanceMiles ?? 99) < ($1.place.distanceMiles ?? 99) }
+                .map(\.place)
+        }
+    }
+
+    /// Queries Google Places API (New) evenly across all route corridor zones (for Along the Way)
+    /// or around the event (for Near Event), returning star ratings, review counts, and photos.
+    private func searchDiningWithGooglePlaces(
+        query: String,
+        origin: GeoCoordinate?,
+        event: GeoCoordinate,
+        mode: DiningProximityMode,
+        maxMiles: Double,
+        actualRoute: MKRoute?,
+        sampleCenters: [GeoCoordinate],
+        apiKey: String
+    ) async throws -> [PlaceCandidate] {
+        guard let url = URL(string: "https://places.googleapis.com/v1/places:searchText") else { return [] }
+
