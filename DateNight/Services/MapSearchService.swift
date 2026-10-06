@@ -179,3 +179,31 @@ final class MapSearchService {
     ) async throws -> [PlaceCandidate] {
         guard let url = URL(string: "https://places.googleapis.com/v1/places:searchText") else { return [] }
 
+        let centersToQuery: [GeoCoordinate] = mode == .alongTheWay
+            ? sampleCenters
+            : [event]
+        let effectiveMaxMiles = mode == .alongTheWay ? max(maxMiles, 3.0) : maxMiles
+        let radiusMeters = min(16000.0, max(2400.0, effectiveMaxMiles * 1609.34))
+        let textQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "best local restaurant"
+            : "\(query) restaurant"
+
+        var seenIds = Set<String>()
+        var buckets: [[PlaceCandidate]] = Array(repeating: [], count: max(1, centersToQuery.count))
+
+        for (zoneIndex, center) in centersToQuery.enumerated() {
+            let body: [String: Any] = [
+                "textQuery": textQuery,
+                "minRating": 4.0,
+                "maxResultCount": 10,
+                "locationBias": [
+                    "circle": [
+                        "center": [
+                            "latitude": center.latitude,
+                            "longitude": center.longitude
+                        ],
+                        "radius": radiusMeters
+                    ]
+                ]
+            ]
+
