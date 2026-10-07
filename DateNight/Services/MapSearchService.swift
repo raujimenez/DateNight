@@ -224,3 +224,28 @@ final class MapSearchService {
                 continue
             }
 
+            for place in (decoded.places ?? []) {
+                guard let loc = place.location else { continue }
+                let coord = CLLocationCoordinate2D(latitude: loc.latitude, longitude: loc.longitude)
+                let geo = GeoCoordinate(latitude: loc.latitude, longitude: loc.longitude)
+                let distToEvent = RouteProximityEngine.distanceMiles(from: geo, to: event)
+
+                let offRouteMiles: Double
+                let bucketIndex: Int
+                if mode == .alongTheWay, let route = actualRoute {
+                    let metric = Self.distanceToRoute(candidate: coord, route: route)
+                    guard metric.distanceMiles <= effectiveMaxMiles else { continue }
+                    offRouteMiles = metric.distanceMiles
+                    bucketIndex = min(buckets.count - 1, max(0, Int(metric.progress * Double(buckets.count))))
+                } else {
+                    guard RouteProximityEngine.isConvenient(
+                        candidate: geo,
+                        origin: origin,
+                        event: event,
+                        mode: mode,
+                        maxMiles: effectiveMaxMiles
+                    ) else { continue }
+                    offRouteMiles = origin.map { RouteProximityEngine.detourMiles(from: $0, via: geo, to: event) } ?? distToEvent
+                    bucketIndex = min(zoneIndex, buckets.count - 1)
+                }
+
