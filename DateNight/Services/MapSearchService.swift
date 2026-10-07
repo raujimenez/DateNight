@@ -249,3 +249,32 @@ final class MapSearchService {
                     bucketIndex = min(zoneIndex, buckets.count - 1)
                 }
 
+                let name = place.displayName?.text ?? "Restaurant"
+                let id = place.id ?? "\(name.lowercased())|\(loc.latitude)|\(loc.longitude)"
+                guard seenIds.insert(id).inserted else { continue }
+
+                var photoURL: URL?
+                if let photoName = place.photos?.first?.name {
+                    photoURL = URL(string: "https://places.googleapis.com/v1/\(photoName)/media?maxWidthPx=600&key=\(apiKey)")
+                }
+
+                buckets[bucketIndex].append(
+                    PlaceCandidate(
+                        id: id,
+                        name: name,
+                        category: place.primaryTypeDisplayName?.text ?? "Restaurant",
+                        address: place.formattedAddress ?? "",
+                        latitude: loc.latitude,
+                        longitude: loc.longitude,
+                        phoneNumber: nil,
+                        url: nil,
+                        distanceMiles: distToEvent,
+                        detourMiles: mode == .alongTheWay ? offRouteMiles : nil,
+                        isChain: RandomizerEngine.looksLikeChain(name),
+                        rating: place.rating,
+                        reviewCount: place.userRatingCount,
+                        priceLevel: Self.formatPriceLevel(place.priceLevel),
+                        photoURL: photoURL
+                    )
+                )
+            }
