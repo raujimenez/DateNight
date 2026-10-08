@@ -297,3 +297,22 @@ final class MapSearchService {
                 if abs(lR - rR) >= 0.2 { return lR > rR }
                 return (lhs.distanceMiles ?? 99) < (rhs.distanceMiles ?? 99)
             }
+        }
+    }
+
+    /// Round-robin interleaves items from each corridor zone bucket so places along the
+    /// start, middle, and end of the route all appear near the top and across the map.
+    private static func interleaveBuckets<T>(_ buckets: [[T]], limit: Int) -> [T] {
+        var output: [T] = []
+        let maxCount = buckets.map(\.count).max() ?? 0
+        for row in 0..<maxCount {
+            for bucket in buckets where row < bucket.count {
+                output.append(bucket[row])
+                if output.count >= limit { return output }
+            }
+        }
+        return output
+    }
+
+    // MARK: - Actual Route Polyline Sampling & Distance-to-Corridor Math
+
