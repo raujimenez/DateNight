@@ -278,3 +278,22 @@ final class MapSearchService {
                     )
                 )
             }
+        }
+
+        if mode == .alongTheWay {
+            let sortedBuckets = buckets.map { zone in
+                zone.sorted { lhs, rhs in
+                    let lR = lhs.rating ?? 0
+                    let rR = rhs.rating ?? 0
+                    if abs(lR - rR) >= 0.2 { return lR > rR }
+                    return (lhs.detourMiles ?? 99) < (rhs.detourMiles ?? 99)
+                }
+            }
+            return Self.interleaveBuckets(sortedBuckets, limit: 35)
+        } else {
+            return buckets.flatMap { $0 }.sorted { lhs, rhs in
+                let lR = lhs.rating ?? 0
+                let rR = rhs.rating ?? 0
+                if abs(lR - rR) >= 0.2 { return lR > rR }
+                return (lhs.distanceMiles ?? 99) < (rhs.distanceMiles ?? 99)
+            }
