@@ -316,3 +316,27 @@ final class MapSearchService {
 
     // MARK: - Actual Route Polyline Sampling & Distance-to-Corridor Math
 
+    /// Samples coordinates at exact fractional distances (e.g. 22%, 45%, 68%, 88%) along an `MKRoute` polyline.
+    private static func samplePolylinePoints(route: MKRoute, fractions: [Double]) -> [CLLocationCoordinate2D] {
+        let polyline = route.polyline
+        let count = polyline.pointCount
+        guard count >= 2 else { return [] }
+
+        let pts = polyline.points()
+        var cumulative: [Double] = [0]
+        var total: Double = 0
+        for i in 1..<count {
+            total += pts[i - 1].distance(to: pts[i])
+            cumulative.append(total)
+        }
+        guard total > 0 else { return [] }
+
+        return fractions.compactMap { frac in
+            let target = total * min(max(frac, 0), 1)
+            if let idx = cumulative.firstIndex(where: { $0 >= target }) {
+                return pts[idx].coordinate
+            }
+            return pts[count - 1].coordinate
+        }
+    }
+
