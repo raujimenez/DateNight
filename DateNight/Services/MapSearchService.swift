@@ -340,3 +340,27 @@ final class MapSearchService {
         }
     }
 
+    /// Computes shortest distance (in miles) from `candidate` to the actual `MKRoute` polyline,
+    /// plus fractional progress along the route (`0.0` = start, `1.0` = destination).
+    private static func distanceToRoute(
+        candidate: CLLocationCoordinate2D,
+        route: MKRoute
+    ) -> (distanceMiles: Double, progress: Double) {
+        let polyline = route.polyline
+        let count = polyline.pointCount
+        guard count >= 2 else { return (99, 0) }
+
+        let pts = polyline.points()
+        let target = MKMapPoint(candidate)
+        let strideStep = max(1, count / 120)
+
+        var bestMeters = Double.greatestFiniteMagnitude
+        var bestIndex = 0
+
+        var idx = 0
+        while idx < count {
+            let d = target.distance(to: pts[idx])
+            if d < bestMeters {
+                bestMeters = d
+                bestIndex = idx
+            }
