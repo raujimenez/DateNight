@@ -364,3 +364,26 @@ final class MapSearchService {
                 bestMeters = d
                 bestIndex = idx
             }
+            idx += strideStep
+        }
+        let lastDist = target.distance(to: pts[count - 1])
+        if lastDist < bestMeters {
+            bestMeters = lastDist
+            bestIndex = count - 1
+        }
+
+        let miles = bestMeters / 1609.34
+        let progress = Double(bestIndex) / Double(max(1, count - 1))
+        return (miles, progress)
+    }
+
+    private static func formatPriceLevel(_ raw: String?) -> String? {
+        switch raw {
+        case "PRICE_LEVEL_INEXPENSIVE": return "$"
+        case "PRICE_LEVEL_MODERATE": return "$$"
+        case "PRICE_LEVEL_EXPENSIVE": return "$$$"
+        case "PRICE_LEVEL_VERY_EXPENSIVE": return "$$$$"
+        default: return nil
+        }
+    }
+
