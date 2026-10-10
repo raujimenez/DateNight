@@ -387,3 +387,24 @@ final class MapSearchService {
         }
     }
 
+    /// Search for local events, venues, or AMC theaters around a center coordinate.
+    /// Uses Google Places API (New) for live star ratings & photos when an API key is configured;
+    /// otherwise falls back cleanly to Apple MapKit (returning `[]` on Error 4).
+    func searchPlaces(
+        query: String,
+        near center: CLLocationCoordinate2D,
+        radiusMiles: Double = 15,
+        googlePlacesAPIKey: String = ""
+    ) async throws -> [PlaceCandidate] {
+        let trimmedKey = googlePlacesAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmedKey.isEmpty {
+            if let googleHits = try? await searchPlacesWithGooglePlaces(
+                query: query,
+                near: center,
+                radiusMiles: radiusMiles,
+                apiKey: trimmedKey
+            ), !googleHits.isEmpty {
+                return googleHits
+            }
+        }
+
