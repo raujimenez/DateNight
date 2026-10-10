@@ -408,3 +408,25 @@ final class MapSearchService {
             }
         }
 
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = query
+        request.resultTypes = .pointOfInterest
+        let meters = radiusMiles * 1609.34
+        request.region = MKCoordinateRegion(
+            center: center,
+            latitudinalMeters: meters * 2,
+            longitudinalMeters: meters * 2
+        )
+        if #available(iOS 18.0, *) {
+            request.regionPriority = .required
+        }
+
+        let response: MKLocalSearch.Response
+        do {
+            response = try await MKLocalSearch(request: request).start()
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return []
+        }
+
+        let originGeo = GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
+
