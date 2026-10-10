@@ -430,3 +430,27 @@ final class MapSearchService {
 
         let originGeo = GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
 
+        return response.mapItems.map { item in
+            let coord = item.placemark.coordinate
+            let geo = GeoCoordinate(latitude: coord.latitude, longitude: coord.longitude)
+            let name = item.name ?? query
+            let address = Self.formatAddress(item.placemark)
+            let id = "\(name.lowercased())|\(round(coord.latitude * 1000))|\(round(coord.longitude * 1000))"
+
+            return PlaceCandidate(
+                id: id,
+                name: name,
+                category: item.pointOfInterestCategory?.rawValue
+                    .replacingOccurrences(of: "MKPOICategory", with: "") ?? "Venue",
+                address: address,
+                latitude: coord.latitude,
+                longitude: coord.longitude,
+                phoneNumber: item.phoneNumber,
+                url: item.url,
+                distanceMiles: RouteProximityEngine.distanceMiles(from: originGeo, to: geo),
+                detourMiles: nil,
+                isChain: RandomizerEngine.looksLikeChain(name)
+            )
+        }
+    }
+
