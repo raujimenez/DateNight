@@ -524,3 +524,26 @@ final class MapSearchService {
         }
     }
 
+    /// Loads a curated mix of nearby date-night events/activities (live music, bowling,
+    /// cocktail bars, arcades, comedy) without hitting MapKit's multi-word Error 4 trap.
+    func searchMixedEvents(
+        near center: CLLocationCoordinate2D,
+        radiusMiles: Double = 15,
+        googlePlacesAPIKey: String = ""
+    ) async -> [PlaceCandidate] {
+        let starterQueries = ["live music", "bowling", "cocktail bar", "arcade", "comedy"]
+        var seen = Set<String>()
+        var combined: [PlaceCandidate] = []
+
+        for q in starterQueries {
+            if let hits = try? await searchPlaces(
+                query: q,
+                near: center,
+                radiusMiles: radiusMiles,
+                googlePlacesAPIKey: googlePlacesAPIKey
+            ) {
+                for place in hits.prefix(6) where seen.insert(place.id).inserted {
+                    combined.append(place)
+                }
+            }
+        }
