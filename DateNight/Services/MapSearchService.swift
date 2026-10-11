@@ -503,3 +503,24 @@ final class MapSearchService {
             if let photoName = place.photos?.first?.name {
                 photoURL = URL(string: "https://places.googleapis.com/v1/\(photoName)/media?maxWidthPx=600&key=\(apiKey)")
             }
+
+            return PlaceCandidate(
+                id: place.id ?? "\(name.lowercased())|\(loc.latitude)|\(loc.longitude)",
+                name: name,
+                category: place.primaryTypeDisplayName?.text ?? "Venue",
+                address: place.formattedAddress ?? "",
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+                phoneNumber: nil,
+                url: nil,
+                distanceMiles: RouteProximityEngine.distanceMiles(from: originGeo, to: geo),
+                detourMiles: nil,
+                isChain: RandomizerEngine.looksLikeChain(name),
+                rating: place.rating,
+                reviewCount: place.userRatingCount,
+                priceLevel: Self.formatPriceLevel(place.priceLevel),
+                photoURL: photoURL
+            )
+        }
+    }
+
