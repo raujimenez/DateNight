@@ -454,3 +454,26 @@ final class MapSearchService {
         }
     }
 
+    private func searchPlacesWithGooglePlaces(
+        query: String,
+        near center: CLLocationCoordinate2D,
+        radiusMiles: Double,
+        apiKey: String
+    ) async throws -> [PlaceCandidate] {
+        guard let url = URL(string: "https://places.googleapis.com/v1/places:searchText") else { return [] }
+        let radiusMeters = min(50000.0, max(2000.0, radiusMiles * 1609.34))
+
+        let body: [String: Any] = [
+            "textQuery": query,
+            "maxResultCount": 16,
+            "locationBias": [
+                "circle": [
+                    "center": [
+                        "latitude": center.latitude,
+                        "longitude": center.longitude
+                    ],
+                    "radius": radiusMeters
+                ]
+            ]
+        ]
+
