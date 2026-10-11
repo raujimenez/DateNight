@@ -477,3 +477,29 @@ final class MapSearchService {
             ]
         ]
 
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(apiKey, forHTTPHeaderField: "X-Goog-Api-Key")
+        request.setValue(
+            "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.priceLevel,places.primaryTypeDisplayName,places.photos",
+            forHTTPHeaderField: "X-Goog-FieldMask"
+        )
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            return []
+        }
+
+        let originGeo = GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
+        let decoded = try JSONDecoder().decode(GooglePlacesSearchResponse.self, from: data)
+
+        return (decoded.places ?? []).compactMap { place in
+            guard let loc = place.location else { return nil }
+            let geo = GeoCoordinate(latitude: loc.latitude, longitude: loc.longitude)
+            let name = place.displayName?.text ?? query
+            var photoURL: URL?
+            if let photoName = place.photos?.first?.name {
+                photoURL = URL(string: "https://places.googleapis.com/v1/\(photoName)/media?maxWidthPx=600&key=\(apiKey)")
+            }
