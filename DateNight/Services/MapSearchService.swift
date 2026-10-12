@@ -547,3 +547,28 @@ final class MapSearchService {
                 }
             }
         }
+
+        return combined.sorted { lhs, rhs in
+            if let lR = lhs.rating, let rR = rhs.rating, abs(lR - rR) >= 0.2 {
+                return lR > rR
+            }
+            return (lhs.distanceMiles ?? 99) < (rhs.distanceMiles ?? 99)
+        }
+    }
+
+    /// Calculates real driving route + ETA minutes using Apple MapKit `MKDirections`.
+    func drivingRoute(
+        from start: CLLocationCoordinate2D,
+        to end: CLLocationCoordinate2D
+    ) async -> (route: MKRoute?, minutes: Int) {
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: start))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: end))
+        request.transportType = .automobile
+
+        do {
+            let response = try await MKDirections(request: request).calculate()
+            if let route = response.routes.first {
+                let mins = max(1, Int(ceil(route.expectedTravelTime / 60.0)))
+                return (route, mins)
+            }
