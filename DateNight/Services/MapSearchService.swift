@@ -572,3 +572,24 @@ final class MapSearchService {
                 let mins = max(1, Int(ceil(route.expectedTravelTime / 60.0)))
                 return (route, mins)
             }
+        } catch {
+            // Fallback to distance-based estimate if offline/simulator routing fails
+            let miles = RouteProximityEngine.distanceMiles(
+                from: GeoCoordinate(latitude: start.latitude, longitude: start.longitude),
+                to: GeoCoordinate(latitude: end.latitude, longitude: end.longitude)
+            )
+            return (nil, max(5, Int(ceil(miles * 2.2))))
+        }
+        return (nil, 15)
+    }
+
+    private static func formatAddress(_ placemark: MKPlacemark) -> String {
+        [
+            placemark.subThoroughfare,
+            placemark.thoroughfare,
+            placemark.locality,
+            placemark.administrativeArea
+        ]
+        .compactMap { $0 }
+        .joined(separator: " ")
+    }
