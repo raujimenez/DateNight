@@ -593,3 +593,26 @@ final class MapSearchService {
         .compactMap { $0 }
         .joined(separator: " ")
     }
+}
+
+// MARK: - Google Places API (New) DTOs
+
+private struct GooglePlacesSearchResponse: Decodable {
+    let places: [GooglePlaceItem]?
+}
+
+private struct GooglePlaceItem: Decodable {
+    struct DisplayName: Decodable { let text: String }
+    struct LatLng: Decodable { let latitude: Double; let longitude: Double }
+    struct Photo: Decodable { let name: String }
+
+    let id: String?
+    let displayName: DisplayName?
+    let formattedAddress: String?
+    let location: LatLng?
+    let rating: Double?
+    let userRatingCount: Int?
+    let priceLevel: String?
+    let primaryTypeDisplayName: DisplayName?
+    let photos: [Photo]?
+}
