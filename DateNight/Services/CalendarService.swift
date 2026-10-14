@@ -13,3 +13,18 @@ final class CalendarService {
                 NSLocalizedDescriptionKey: "Calendar permission was not granted."
             ])
         }
+
+        let event = EKEvent(eventStore: store)
+        event.title = title
+        event.startDate = timeline.leaveHomeAt
+        event.endDate = timeline.finishAt
+        event.location = location
+        event.notes = timeline.steps.map { step in
+            let time = step.startTime.formatted(date: .omitted, time: .shortened)
+            return "• \(time) — \(step.title) (\(step.subtitle))"
+        }.joined(separator: "\n")
+        event.calendar = store.defaultCalendarForNewEvents
+
+        try store.save(event, span: .thisEvent)
+    }
+}
