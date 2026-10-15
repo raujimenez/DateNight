@@ -24,3 +24,25 @@ struct CoupleSyncBundle: Codable, Sendable {
     let dislikes: String
     let reviews: [SyncReview]
 }
+
+enum CoupleSyncService {
+    static func exportJSON(profile: CoupleProfile, reviews: [FoodReview]) -> String {
+        let bundle = CoupleSyncBundle(
+            senderName: profile.yourName,
+            pairCode: profile.pairCode,
+            exportedAt: Date(),
+            favoriteCuisines: profile.partnerFavoriteCuisines,
+            dislikes: profile.partnerDislikes,
+            reviews: reviews.map { r in
+                CoupleSyncBundle.SyncReview(
+                    placeId: r.placeId,
+                    placeName: r.placeName,
+                    cuisine: r.cuisine,
+                    address: r.address,
+                    visitedAt: r.visitedAt,
+                    senderSentiment: r.yourSentiment,
+                    senderStars: r.yourStars,
+                    senderDish: r.yourDish,
+                    senderNotes: r.yourNotes
+                )
+            }
