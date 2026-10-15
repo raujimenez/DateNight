@@ -46,3 +46,26 @@ enum CoupleSyncService {
                     senderNotes: r.yourNotes
                 )
             }
+        )
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        guard let data = try? encoder.encode(bundle),
+              let string = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return string
+    }
+
+    static func decodeBundle(from json: String) throws -> CoupleSyncBundle {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let data = json.data(using: .utf8) else {
+            throw NSError(domain: "CoupleSync", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "Invalid text encoding."
+            ])
+        }
+        return try decoder.decode(CoupleSyncBundle.self, from: data)
+    }
+}
