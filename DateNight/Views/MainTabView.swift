@@ -19,3 +19,33 @@ struct MainTabView: View {
 
 // MARK: - Editorial Solid-Color Palette (Zero Gradients)
 
+enum DateNightTheme {
+    /// Rich Wine-Rose primary accent (eye-catching, warm, never neon)
+    static let rose = Color(red: 0.78, green: 0.24, blue: 0.35)
+    /// Warm Ochre for dining & star ratings
+    static let ochre = Color(red: 0.80, green: 0.48, blue: 0.17)
+    /// Deep Slate-Indigo for events & venues
+    static let indigo = Color(red: 0.21, green: 0.27, blue: 0.48)
+    /// Classic Cinema Burgundy for AMC mode
+    static let crimson = Color(red: 0.62, green: 0.11, blue: 0.20)
+    /// Sage Green for budget & route-distance pills
+    static let sage = Color(red: 0.18, green: 0.50, blue: 0.38)
+    /// Back-compat alias (kept solid, zero gradient)
+    static let coral = ochre
+
+    static let heroGradient = LinearGradient(colors: [rose, rose], startPoint: .top, endPoint: .bottom)
+    static let cinemaGradient = LinearGradient(colors: [crimson, crimson], startPoint: .top, endPoint: .bottom)
+    static let coupleGradient = LinearGradient(colors: [indigo, indigo], startPoint: .top, endPoint: .bottom)
+
+    static func canvas(_ scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.08, green: 0.07, blue: 0.08)
+            : Color(red: 0.98, green: 0.97, blue: 0.95) // Warm alabaster cream
+    }
+
+    static func surface(_ scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.13, green: 0.12, blue: 0.13)
+            : Color.white
+    }
+
