@@ -38,3 +38,24 @@ struct DateNightApp: App {
     @State private var locationManager = LocationManager()
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
 
+    private var appearanceMode: AppearanceMode {
+        AppearanceMode(rawValue: appearanceModeRaw) ?? .system
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            MainTabView()
+                .environment(locationManager)
+                .preferredColorScheme(appearanceMode.colorScheme)
+                .onAppear {
+                    locationManager.requestLocation()
+                }
+        }
+        .modelContainer(for: [
+            DatePlan.self,
+            FoodReview.self,
+            CoupleProfile.self,
+            FavoriteTheater.self
+        ])
+    }
+}
