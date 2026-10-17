@@ -49,3 +49,30 @@ enum DateNightTheme {
             : Color.white
     }
 
+    static func border(_ scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color.white.opacity(0.09)
+            : Color(red: 0.91, green: 0.89, blue: 0.85)
+    }
+}
+
+/// Calm, solid editorial background adapting gracefully to Light (warm cream) and Dark (velvet charcoal).
+struct DateNightBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+    var accent: Color = DateNightTheme.rose
+
+    var body: some View {
+        DateNightTheme.canvas(scheme)
+            .ignoresSafeArea()
+    }
+}
+
+/// Crisp flat editorial surface card with subtle warm hairline border (zero gradients, zero widget glow).
+struct GlassCard<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
