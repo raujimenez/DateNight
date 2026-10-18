@@ -105,3 +105,26 @@ struct IconMedallion: View {
                 .font(.system(size: size * 0.44, weight: .semibold))
                 .foregroundStyle(base)
         }
+    }
+}
+
+/// Editorial section title.
+struct SectionTitle: View {
+    let title: String
+    var subtitle: String? = nil
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Spacer()
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 4)
+    }
+}
