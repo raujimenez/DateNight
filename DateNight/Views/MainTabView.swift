@@ -76,3 +76,32 @@ struct GlassCard<Content: View>: View {
         self.content = content()
     }
 
+    var body: some View {
+        content
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DateNightTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(DateNightTheme.border(scheme), lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+    }
+}
+
+/// Crisp solid-tinted icon badge (no gradients).
+struct IconMedallion: View {
+    let systemName: String
+    let colors: [Color]
+    var size: CGFloat = 38
+
+    var body: some View {
+        let base = colors.first ?? DateNightTheme.rose
+        ZStack {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(base.opacity(0.13))
+                .frame(width: size, height: size)
+            Image(systemName: systemName)
+                .font(.system(size: size * 0.44, weight: .semibold))
+                .foregroundStyle(base)
+        }
