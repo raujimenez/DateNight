@@ -58,3 +58,32 @@ struct StarRatingBadge: View {
                 }
             }
         }
+    }
+
+    private func starsRow(for value: Double) -> some View {
+        HStack(spacing: 1.5) {
+            ForEach(1...5, id: \.self) { index in
+                let threshold = Double(index)
+                let symbol: String = {
+                    if value >= threshold - 0.2 {
+                        return "star.fill"
+                    } else if value >= threshold - 0.75 {
+                        return "star.leadinghalf.filled"
+                    } else {
+                        return "star"
+                    }
+                }()
+                Image(systemName: symbol)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.orange)
+            }
+        }
+    }
+}
+
+/// In-memory cache for rendered storefront / satellite thumbnails so scrolling stays 120fps.
+@MainActor
+final class PlaceThumbnailCache {
+    static let shared = PlaceThumbnailCache()
+    private let cache = NSCache<NSString, UIImage>()
+
