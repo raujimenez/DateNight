@@ -122,3 +122,31 @@ struct PlaceThumbnailView: View {
                     default:
                         fallbackSnapshotView
                     }
+                }
+            } else {
+                fallbackSnapshotView
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private var fallbackSnapshotView: some View {
+        ZStack {
+            if let snapshotImage {
+                Image(uiImage: snapshotImage)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                DateNightTheme.rose.opacity(0.10)
+                if isLoading {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Image(systemName: "photo")
+                        .foregroundStyle(.secondary)
+                }
