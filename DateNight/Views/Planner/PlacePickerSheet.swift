@@ -150,3 +150,31 @@ struct PlaceThumbnailView: View {
                     Image(systemName: "photo")
                         .foregroundStyle(.secondary)
                 }
+            }
+        }
+        .task(id: cacheKey) {
+            await loadFreeMapKitPhoto()
+        }
+    }
+
+    private func loadFreeMapKitPhoto() async {
+        if let cached = PlaceThumbnailCache.shared.image(for: cacheKey) {
+            snapshotImage = cached
+            return
+        }
+        isLoading = true
+        defer { isLoading = false }
+
+        // 1. Try real Apple Look Around street-level storefront photo (static UIImage, zero Metal overhead)
+        let coord = place.coordinate
+        let lookAroundRequest = MKLookAroundSceneRequest(coordinate: coord)
+        if let scene = try? await lookAroundRequest.scene {
+            let options = MKLookAroundSnapshotter.Options()
+            options.size = CGSize(width: size.width * 2, height: size.height * 2)
+            let snapshotter = MKLookAroundSnapshotter(scene: scene, options: options)
+            if let snap = try? await snapshotter.snapshot {
+                PlaceThumbnailCache.shared.store(snap.image, for: cacheKey)
+                snapshotImage = snap.image
+                return
+            }
+        }
