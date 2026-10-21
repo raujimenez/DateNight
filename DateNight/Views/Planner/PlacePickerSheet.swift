@@ -87,3 +87,38 @@ final class PlaceThumbnailCache {
     static let shared = PlaceThumbnailCache()
     private let cache = NSCache<NSString, UIImage>()
 
+    func image(for key: String) -> UIImage? {
+        cache.object(forKey: key as NSString)
+    }
+
+    func store(_ image: UIImage, for key: String) {
+        cache.setObject(image, forKey: key as NSString)
+    }
+}
+
+/// Renders a real picture on every card:
+/// 1) Real Google Maps food/spot photo when a Google Places key is active;
+/// 2) Free Apple Look Around storefront photo when available;
+/// 3) Crisp aerial Satellite snapshot of the spot so no card is ever blank.
+struct PlaceThumbnailView: View {
+    let place: PlaceCandidate
+    var size: CGSize = CGSize(width: 76, height: 76)
+    var cornerRadius: CGFloat = 14
+
+    @State private var snapshotImage: UIImage?
+    @State private var isLoading = false
+
+    private var cacheKey: String {
+        "\(place.id)-\(Int(size.width))x\(Int(size.height))"
+    }
+
+    var body: some View {
+        Group {
+            if let photoURL = place.photoURL {
+                AsyncImage(url: photoURL) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFill()
+                    default:
+                        fallbackSnapshotView
+                    }
