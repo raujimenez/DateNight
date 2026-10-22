@@ -211,3 +211,26 @@ struct PlacePickerSheet: View {
     let reviews: [FoodReview]
     let onSelect: (PlaceCandidate) -> Void
 
+    @State private var query: String = ""
+    @State private var results: [PlaceCandidate] = []
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+
+    // View mode & interactive area map state
+    @State private var presentationStyle: PickerPresentationStyle = .list
+    @State private var mapCameraPosition: MapCameraPosition = .automatic
+    @State private var visibleMapCenter: CLLocationCoordinate2D?
+    @State private var selectedMapPlace: PlaceCandidate?
+    @State private var didPanMap = false
+    @State private var corridorRoute: MKRoute?
+
+    // Randomizer & filter state
+    @State private var newSpotsOnly = true
+    @State private var localOnly = true
+    @State private var skippedInSession: Set<String> = []
+    @State private var featuredRandomPick: PlaceCandidate?
+    @State private var spinCount = 0
+
+    private let searchService = MapSearchService()
+    private let cuisineChips = ["Best Local", "Tacos", "Ramen", "Italian", "Sushi", "Thai", "Burgers", "Steakhouse", "Tapas", "Dessert"]
+
