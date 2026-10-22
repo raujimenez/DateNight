@@ -234,3 +234,44 @@ struct PlacePickerSheet: View {
     private let searchService = MapSearchService()
     private let cuisineChips = ["Best Local", "Tacos", "Ramen", "Italian", "Sushi", "Thai", "Burgers", "Steakhouse", "Tapas", "Dessert"]
 
+    private var displayedResults: [PlaceCandidate] {
+        guard mode == .diningRandomizer else { return results }
+        return results.filter { place in
+            let rev = reviewFor(place)
+            if rev?.partnerSentiment == .skip || rev?.yourSentiment == .skip { return false }
+            if localOnly && place.isChain { return false }
+            if newSpotsOnly && rev != nil { return false }
+            return true
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DateNightBackdrop(accent: mode == .amcTheaterFinder ? DateNightTheme.crimson : DateNightTheme.rose)
+
+                VStack(spacing: 0) {
+                    // Top List / Map Toggle + Category Chips
+                    VStack(spacing: 8) {
+                        Picker("View Mode", selection: $presentationStyle) {
+                            Label("List", systemImage: "list.bullet").tag(PickerPresentationStyle.list)
+                            Label("Map", systemImage: "map.fill").tag(PickerPresentationStyle.map)
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal, 16)
+
+                        if mode == .eventFinder {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(EventFinderCategory.allCases) { cat in
+                                        Button {
+                                            query = cat.searchQuery
+                                            Task { await runSearch(customCenter: presentationStyle == .map ? visibleMapCenter : nil) }
+                                        } label: {
+                                            Label(cat.rawValue, systemImage: cat.icon)
+                                                .font(.caption.weight(.semibold))
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 8)
+                                                .background(.ultraThinMaterial, in: Capsule())
+                                                .overlay(Capsule().strokeBorder(DateNightTheme.rose.opacity(0.28), lineWidth: 1))
+                                        }
