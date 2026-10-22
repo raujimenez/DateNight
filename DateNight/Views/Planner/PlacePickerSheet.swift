@@ -178,3 +178,36 @@ struct PlaceThumbnailView: View {
                 return
             }
         }
+
+        if Task.isCancelled { return }
+
+        // 2. Guaranteed fallback: crisp close-up aerial Satellite photo of the venue/spot
+        let mapOptions = MKMapSnapshotter.Options()
+        mapOptions.region = MKCoordinateRegion(
+            center: coord,
+            latitudinalMeters: 160,
+            longitudinalMeters: 160
+        )
+        mapOptions.size = CGSize(width: size.width * 2, height: size.height * 2)
+        mapOptions.preferredConfiguration = MKHybridMapConfiguration()
+        let mapSnapper = MKMapSnapshotter(options: mapOptions)
+        if let snap = try? await mapSnapper.start() {
+            PlaceThumbnailCache.shared.store(snap.image, for: cacheKey)
+            snapshotImage = snap.image
+        }
+    }
+}
+
+struct PlacePickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(LocationManager.self) private var locationManager
+    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
+
+    let mode: PlacePickerMode
+    let eventCoordinate: GeoCoordinate?
+    var eventName: String? = nil
+    let proximityMode: DiningProximityMode
+    let maxMiles: Double
+    let reviews: [FoodReview]
+    let onSelect: (PlaceCandidate) -> Void
+
