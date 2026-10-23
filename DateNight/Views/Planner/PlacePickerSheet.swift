@@ -275,3 +275,25 @@ struct PlacePickerSheet: View {
                                                 .background(.ultraThinMaterial, in: Capsule())
                                                 .overlay(Capsule().strokeBorder(DateNightTheme.rose.opacity(0.28), lineWidth: 1))
                                         }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+
+                        if mode == .diningRandomizer {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(cuisineChips, id: \.self) { chip in
+                                        Button {
+                                            query = chip == "Best Local" ? "restaurant" : chip
+                                            Task { await runSearch(customCenter: presentationStyle == .map ? visibleMapCenter : nil) }
+                                        } label: {
+                                            Text(chip)
+                                                .font(.caption.weight(.semibold))
+                                                .padding(.horizontal, 12)
+                                                .padding(.vertical, 7)
+                                                .background(.ultraThinMaterial, in: Capsule())
+                                                .overlay(Capsule().strokeBorder(Color.orange.opacity(0.32), lineWidth: 1))
+                                        }
