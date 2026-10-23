@@ -297,3 +297,34 @@ struct PlacePickerSheet: View {
                                                 .background(.ultraThinMaterial, in: Capsule())
                                                 .overlay(Capsule().strokeBorder(Color.orange.opacity(0.32), lineWidth: 1))
                                         }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 8)
+
+                    if presentationStyle == .map {
+                        interactiveMapView
+                    } else {
+                        listContentView
+                    }
+                }
+            }
+            .navigationTitle(navigationTitle)
+            .searchable(text: $query, prompt: searchPrompt)
+            .onSubmit(of: .search) {
+                Task { await runSearch(customCenter: presentationStyle == .map ? visibleMapCenter : nil) }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+            .onChange(of: presentationStyle) { _, newStyle in
+                if newStyle == .map {
+                    didPanMap = false
+                    fitMapToContext(animated: false)
+                }
