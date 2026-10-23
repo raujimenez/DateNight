@@ -388,3 +388,36 @@ struct PlacePickerSheet: View {
                             .stroke(DateNightTheme.rose.opacity(0.75), lineWidth: 4)
                     }
                 }
+
+                ForEach(displayedResults) { place in
+                    Annotation(place.name, coordinate: place.coordinate) {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.35)) {
+                                selectedMapPlace = place
+                                // Smoothly pan map over to center on the tapped pin
+                                mapCameraPosition = .region(
+                                    MKCoordinateRegion(
+                                        center: place.coordinate,
+                                        latitudinalMeters: 2800,
+                                        longitudinalMeters: 2800
+                                    )
+                                )
+                            }
+                        } label: {
+                            let isSelected = selectedMapPlace?.id == place.id
+                            VStack(spacing: 2) {
+                                ZStack {
+                                    Circle()
+                                        .fill(isSelected ? DateNightTheme.rose : DateNightTheme.indigo)
+                                        .frame(width: isSelected ? 40 : 32, height: isSelected ? 40 : 32)
+                                    Image(systemName: mode == .diningRandomizer ? "fork.knife" : "sparkles")
+                                        .font(.system(size: isSelected ? 17 : 13, weight: .bold))
+                                        .foregroundStyle(.white)
+                                }
+                                if let rating = place.rating {
+                                    Text(String(format: "★ %.1f", rating))
+                                        .font(.system(size: 9, weight: .bold))
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1.5)
+                                        .background(.ultraThinMaterial, in: Capsule())
+                                }
