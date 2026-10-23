@@ -328,3 +328,35 @@ struct PlacePickerSheet: View {
                     didPanMap = false
                     fitMapToContext(animated: false)
                 }
+            }
+            .task {
+                await loadCorridorRouteIfNeeded()
+
+                if mode == .amcTheaterFinder {
+                    query = "AMC Theatre"
+                    await runSearch()
+                } else if mode == .diningRandomizer {
+                    query = "restaurant"
+                    await runSearch()
+                } else if mode == .eventFinder {
+                    query = ""
+                    await runSearch()
+                }
+
+                fitMapToContext(animated: false)
+            }
+        }
+    }
+
+    // MARK: - Interactive Map View (Smart Framing for Near Event & Along the Way)
+
+    private var interactiveMapView: some View {
+        ZStack(alignment: .bottom) {
+            Map(position: $mapCameraPosition) {
+                if let userLoc = locationManager.currentLocation {
+                    Annotation("You", coordinate: userLoc) {
+                        Circle()
+                            .fill(.blue)
+                            .frame(width: 14, height: 14)
+                            .overlay(Circle().stroke(.white, lineWidth: 2))
+                    }
