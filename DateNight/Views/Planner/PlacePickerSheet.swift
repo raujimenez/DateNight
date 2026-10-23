@@ -360,3 +360,31 @@ struct PlacePickerSheet: View {
                             .frame(width: 14, height: 14)
                             .overlay(Circle().stroke(.white, lineWidth: 2))
                     }
+                }
+
+                // In Dining mode, show the Selected Event anchor pin + along-the-way corridor route!
+                if mode == .diningRandomizer, let eventGeo = eventCoordinate {
+                    let eventCoord = CLLocationCoordinate2D(latitude: eventGeo.latitude, longitude: eventGeo.longitude)
+                    Annotation(eventName ?? "Selected Event", coordinate: eventCoord) {
+                        VStack(spacing: 2) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.purple)
+                                    .frame(width: 36, height: 36)
+                                Image(systemName: "sparkles")
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(.white)
+                            }
+                            Text(eventName ?? "Event")
+                                .font(.caption2.bold())
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+
+                    if proximityMode == .alongTheWay, let corridorRoute {
+                        MapPolyline(corridorRoute.polyline)
+                            .stroke(DateNightTheme.rose.opacity(0.75), lineWidth: 4)
+                    }
+                }
