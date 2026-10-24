@@ -508,3 +508,31 @@ struct PlacePickerSheet: View {
                                             .background(Color.green.opacity(0.14), in: Capsule())
                                             .foregroundStyle(.green)
                                     }
+                                    Text(place.category)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                    if let detour = place.detourMiles, mode == .diningRandomizer, proximityMode == .alongTheWay {
+                                        Text(String(format: "%.1f mi off route", detour))
+                                            .font(.caption2.bold())
+                                            .foregroundStyle(.green)
+                                    } else if let dist = place.distanceMiles {
+                                        Text(String(format: "%.1f mi", dist))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+
+                                Text(place.address)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Button {
+                                selectedMapPlace = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
