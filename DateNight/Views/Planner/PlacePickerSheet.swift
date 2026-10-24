@@ -478,3 +478,33 @@ struct PlacePickerSheet: View {
                 }
                 .padding(.top, 12)
             }
+
+            // Selected Pin Popup Card (with Thumbnail + Star Ratings on BOTH Event & Dinner places!)
+            if let place = selectedMapPlace {
+                let rev = reviewFor(place)
+                GlassCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top, spacing: 12) {
+                            PlaceThumbnailView(place: place, size: CGSize(width: 68, height: 68), cornerRadius: 12)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(place.name)
+                                    .font(.headline.bold())
+                                    .lineLimit(1)
+
+                                StarRatingBadge(
+                                    rating: place.rating,
+                                    reviewCount: place.reviewCount,
+                                    coupleStars: rev?.partnerStars ?? rev?.yourStars,
+                                    googleMapsURL: place.googleMapsURL
+                                )
+
+                                HStack(spacing: 8) {
+                                    if mode == .diningRandomizer {
+                                        Text(place.estimatedCostForTwo)
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.green.opacity(0.14), in: Capsule())
+                                            .foregroundStyle(.green)
+                                    }
