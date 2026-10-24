@@ -452,3 +452,29 @@ struct PlacePickerSheet: View {
                             .background(.ultraThinMaterial, in: Capsule())
                             .shadow(radius: 4)
                         }
+                    }
+
+                    if didPanMap || isLoading {
+                        Button {
+                            didPanMap = false
+                            Task { await runSearch(customCenter: visibleMapCenter) }
+                        } label: {
+                            HStack(spacing: 6) {
+                                if isLoading {
+                                    ProgressView().controlSize(.mini)
+                                } else {
+                                    Image(systemName: "magnifyingglass")
+                                }
+                                Text(isLoading ? "Searching..." : "Search This Area")
+                                    .font(.caption.bold())
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().strokeBorder(DateNightTheme.rose.opacity(0.4), lineWidth: 1))
+                            .shadow(radius: 4)
+                        }
+                    }
+                }
+                .padding(.top, 12)
+            }
