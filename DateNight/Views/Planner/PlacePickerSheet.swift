@@ -421,3 +421,34 @@ struct PlacePickerSheet: View {
                                         .padding(.vertical, 1.5)
                                         .background(.ultraThinMaterial, in: Capsule())
                                 }
+                            }
+                            .shadow(radius: 4)
+                        }
+                    }
+                }
+            }
+            .onMapCameraChange(frequency: .onEnd) { context in
+                visibleMapCenter = context.region.center
+                didPanMap = true
+            }
+            .mapControls {
+                MapUserLocationButton()
+                MapCompass()
+            }
+            .overlay(alignment: .top) {
+                HStack(spacing: 8) {
+                    if mode == .diningRandomizer, eventCoordinate != nil {
+                        Button {
+                            didPanMap = false
+                            fitMapToContext(animated: true)
+                        } label: {
+                            Label(
+                                proximityMode == .alongTheWay ? "Fit Route" : "Center on Event",
+                                systemImage: proximityMode == .alongTheWay ? "point.topleft.down.to.point.bottomright.curvepath" : "scope"
+                            )
+                            .font(.caption.bold())
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .shadow(radius: 4)
+                        }
