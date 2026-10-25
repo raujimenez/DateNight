@@ -536,3 +536,35 @@ struct PlacePickerSheet: View {
                             }
                         }
 
+                        HStack(spacing: 10) {
+                            if let gmaps = place.googleMapsURL {
+                                Link(destination: gmaps) {
+                                    Label("Google Maps", systemImage: "map.fill")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                            }
+
+                            if mode == .diningRandomizer {
+                                Button {
+                                    place.openTikTokReviews()
+                                } label: {
+                                    Label("TikTok", systemImage: "play.rectangle.fill")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(.pink)
+                                .controlSize(.small)
+                            }
+
+                            Spacer()
+
+                            Button("Pick Spot") {
+                                onSelect(place)
+                                dismiss()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(DateNightTheme.rose)
+                            .controlSize(.small)
+                        }
