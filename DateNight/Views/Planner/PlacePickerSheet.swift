@@ -598,3 +598,33 @@ struct PlacePickerSheet: View {
                                     spinCount += 1
                                     spinRandomizer()
                                 }
+                            } label: {
+                                Label("Spin", systemImage: "dice.fill")
+                                    .font(.subheadline.bold())
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(DateNightTheme.rose)
+                            .disabled(displayedResults.isEmpty)
+                        }
+
+                        if let pick = featuredRandomPick {
+                            let rev = reviewFor(pick)
+                            GlassCard {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack {
+                                        Label("RANDOM PICK", systemImage: "sparkles")
+                                            .font(.caption2.weight(.heavy))
+                                            .tracking(0.8)
+                                            .foregroundStyle(DateNightTheme.rose)
+                                        Spacer()
+                                        Button("Re-spin") {
+                                            withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+                                                skippedInSession.insert(pick.id)
+                                                spinCount += 1
+                                                spinRandomizer()
+                                            }
+                                        }
+                                        .font(.caption.bold())
+                                        .foregroundStyle(DateNightTheme.indigo)
+                                    }
+
