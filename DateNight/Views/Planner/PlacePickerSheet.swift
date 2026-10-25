@@ -568,3 +568,33 @@ struct PlacePickerSheet: View {
                             .tint(DateNightTheme.rose)
                             .controlSize(.small)
                         }
+                    }
+                }
+                .padding(14)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+    }
+
+    // MARK: - List View (shows Star Ratings on BOTH Events & Restaurants!)
+
+    private var listContentView: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                if mode == .diningRandomizer {
+                    VStack(spacing: 12) {
+                        HStack(spacing: 8) {
+                            Toggle("New Spots", isOn: $newSpotsOnly)
+                                .toggleStyle(.button)
+                                .font(.caption.weight(.semibold))
+                                .tint(DateNightTheme.rose)
+                            Toggle("Local Gems", isOn: $localOnly)
+                                .toggleStyle(.button)
+                                .font(.caption.weight(.semibold))
+                                .tint(.orange)
+                            Spacer()
+                            Button {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.72)) {
+                                    spinCount += 1
+                                    spinRandomizer()
+                                }
