@@ -628,3 +628,32 @@ struct PlacePickerSheet: View {
                                         .foregroundStyle(DateNightTheme.indigo)
                                     }
 
+                                    HStack(spacing: 12) {
+                                        PlaceThumbnailView(place: pick, size: CGSize(width: 82, height: 82), cornerRadius: 14)
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(pick.name)
+                                                .font(.title3.bold())
+                                                .lineLimit(2)
+
+                                            StarRatingBadge(
+                                                rating: pick.rating,
+                                                reviewCount: pick.reviewCount,
+                                                coupleStars: rev?.partnerStars ?? rev?.yourStars,
+                                                googleMapsURL: pick.googleMapsURL
+                                            )
+
+                                            Text(pick.estimatedCostForTwo)
+                                                .font(.caption.bold())
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 3)
+                                                .background(Color.green.opacity(0.14), in: Capsule())
+                                                .foregroundStyle(.green)
+                                        }
+                                    }
+
+                                    Text(pick.address)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+
