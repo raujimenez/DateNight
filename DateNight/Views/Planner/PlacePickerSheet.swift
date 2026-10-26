@@ -657,3 +657,33 @@ struct PlacePickerSheet: View {
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
 
+                                    HStack(spacing: 10) {
+                                        if let gmaps = pick.googleMapsURL {
+                                            Link(destination: gmaps) {
+                                                Label("Google Maps", systemImage: "map.fill")
+                                                    .font(.caption.weight(.semibold))
+                                            }
+                                            .buttonStyle(.bordered)
+                                            .controlSize(.small)
+                                        }
+                                        Button {
+                                            pick.openTikTokReviews()
+                                        } label: {
+                                            Label("TikTok", systemImage: "play.rectangle.fill")
+                                                .font(.caption.weight(.semibold))
+                                        }
+                                        .buttonStyle(.bordered)
+                                        .tint(.pink)
+                                        .controlSize(.small)
+
+                                        Spacer()
+                                        Button("Use Spot") {
+                                            onSelect(pick)
+                                            dismiss()
+                                        }
+                                        .buttonStyle(.borderedProminent)
+                                        .tint(DateNightTheme.rose)
+                                        .controlSize(.small)
+                                    }
+                                }
+                            }
