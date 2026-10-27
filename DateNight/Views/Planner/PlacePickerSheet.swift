@@ -687,3 +687,33 @@ struct PlacePickerSheet: View {
                                     }
                                 }
                             }
+                            .id(pick.id)
+                            .transition(.asymmetric(insertion: .scale(scale: 0.94).combined(with: .opacity), removal: .opacity))
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+
+                if googlePlacesAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    HStack(spacing: 8) {
+                        Image(systemName: "star.circle.fill")
+                            .foregroundStyle(.orange)
+                        Text("Tip: Add a free Google Places API key in the Couple tab to display live Google star ratings & photos on all events and restaurants.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 16)
+                }
+
+                if isLoading {
+                    GlassCard {
+                        HStack(spacing: 12) {
+                            ProgressView()
+                            Text("Searching nearby places...")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
