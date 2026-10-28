@@ -807,3 +807,39 @@ struct PlacePickerSheet: View {
                                                 onSelect(place)
                                                 dismiss()
                                             }
+                                            .buttonStyle(.borderedProminent)
+                                            .tint(DateNightTheme.rose)
+                                            .controlSize(.small)
+                                        }
+                                    }
+
+                                    HStack(spacing: 14) {
+                                        if let gmaps = place.googleMapsURL {
+                                            Link(destination: gmaps) {
+                                                Label("Google Maps", systemImage: "map.fill")
+                                                    .font(.caption.weight(.semibold))
+                                                    .foregroundStyle(DateNightTheme.indigo)
+                                            }
+                                        }
+                                        if mode == .diningRandomizer {
+                                            Button {
+                                                place.openTikTokReviews()
+                                            } label: {
+                                                Label("TikTok App", systemImage: "play.rectangle.fill")
+                                                    .font(.caption.weight(.semibold))
+                                                    .foregroundStyle(DateNightTheme.rose)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                        Button {
+                                            selectedMapPlace = place
+                                            withAnimation(.snappy) {
+                                                presentationStyle = .map
+                                                mapCameraPosition = .region(
+                                                    MKCoordinateRegion(
+                                                        center: place.coordinate,
+                                                        latitudinalMeters: 2800,
+                                                        longitudinalMeters: 2800
+                                                    )
+                                                )
+                                            }
