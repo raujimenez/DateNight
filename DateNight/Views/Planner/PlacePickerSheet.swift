@@ -754,3 +754,27 @@ struct PlacePickerSheet: View {
                                                         .background(DateNightTheme.rose.opacity(0.16), in: Capsule())
                                                         .foregroundStyle(DateNightTheme.rose)
                                                 }
+                                            }
+
+                                            // Star ratings on BOTH Event Finder & Dinner cards!
+                                            StarRatingBadge(
+                                                rating: place.rating,
+                                                reviewCount: place.reviewCount,
+                                                coupleStars: rev?.partnerStars ?? rev?.yourStars,
+                                                googleMapsURL: place.googleMapsURL
+                                            )
+
+                                            HStack(spacing: 6) {
+                                                if let price = place.priceLevel {
+                                                    Text(price)
+                                                        .font(.caption.bold())
+                                                        .foregroundStyle(.green)
+                                                }
+                                                if mode == .diningRandomizer {
+                                                    Text(place.estimatedCostForTwo)
+                                                        .font(.caption2.bold())
+                                                        .padding(.horizontal, 6)
+                                                        .padding(.vertical, 2)
+                                                        .background(Color.green.opacity(0.14), in: Capsule())
+                                                        .foregroundStyle(.green)
+                                                }
