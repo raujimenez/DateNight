@@ -717,3 +717,40 @@ struct PlacePickerSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .padding(.horizontal, 16)
+                } else if let errorMessage {
+                    GlassCard {
+                        Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                            .font(.subheadline)
+                    }
+                    .padding(.horizontal, 16)
+                } else if displayedResults.isEmpty {
+                    ContentUnavailableView(
+                        "No spots found yet",
+                        systemImage: "magnifyingglass",
+                        description: Text("Try a category chip above, switch to Map to browse another neighborhood, or widen your distance.")
+                    )
+                    .padding(.top, 32)
+                } else {
+                    LazyVStack(spacing: 12) {
+                        ForEach(displayedResults) { place in
+                            let rev = reviewFor(place)
+                            GlassCard {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    HStack(alignment: .top, spacing: 12) {
+                                        PlaceThumbnailView(place: place, size: CGSize(width: 76, height: 76), cornerRadius: 14)
+
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            HStack(spacing: 6) {
+                                                Text(place.name)
+                                                    .font(.headline.bold())
+                                                    .lineLimit(1)
+                                                if let rev {
+                                                    Text(rev.partnerSentiment.rawValue)
+                                                        .font(.caption2.bold())
+                                                        .padding(.horizontal, 7)
+                                                        .padding(.vertical, 2)
+                                                        .background(DateNightTheme.rose.opacity(0.16), in: Capsule())
+                                                        .foregroundStyle(DateNightTheme.rose)
+                                                }
