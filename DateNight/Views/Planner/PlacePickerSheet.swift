@@ -778,3 +778,32 @@ struct PlacePickerSheet: View {
                                                         .background(Color.green.opacity(0.14), in: Capsule())
                                                         .foregroundStyle(.green)
                                                 }
+                                                Text(place.category)
+                                                    .font(.caption2)
+                                                    .foregroundStyle(.secondary)
+                                                    .lineLimit(1)
+                                            }
+
+                                            Text(place.address)
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                                .lineLimit(1)
+                                        }
+
+                                        Spacer(minLength: 4)
+
+                                        VStack(alignment: .trailing, spacing: 6) {
+                                            if let detour = place.detourMiles, mode == .diningRandomizer, proximityMode == .alongTheWay {
+                                                Text(String(format: "%.1f mi off", detour))
+                                                    .font(.caption2.bold().monospacedDigit())
+                                                    .foregroundStyle(.green)
+                                            } else if let dist = place.distanceMiles {
+                                                Text(String(format: "%.1f mi", dist))
+                                                    .font(.caption2.bold().monospacedDigit())
+                                                    .foregroundStyle(.secondary)
+                                            }
+
+                                            Button("Pick") {
+                                                onSelect(place)
+                                                dismiss()
+                                            }
