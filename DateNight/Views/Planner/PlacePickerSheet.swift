@@ -843,3 +843,24 @@ struct PlacePickerSheet: View {
                                                     )
                                                 )
                                             }
+                                        } label: {
+                                            Label("Show on Map", systemImage: "mappin.and.ellipse")
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(.blue)
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    .padding(.top, 2)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+            }
+            .padding(.vertical, 10)
+        }
+    }
+
+    // MARK: - Smart Map Centering & Corridor Routing
+
