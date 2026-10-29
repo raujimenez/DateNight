@@ -864,3 +864,39 @@ struct PlacePickerSheet: View {
 
     // MARK: - Smart Map Centering & Corridor Routing
 
+    private func loadCorridorRouteIfNeeded() async {
+        guard mode == .diningRandomizer,
+              proximityMode == .alongTheWay,
+              let eventGeo = eventCoordinate else { return }
+        let start = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let end = CLLocationCoordinate2D(latitude: eventGeo.latitude, longitude: eventGeo.longitude)
+        let res = await searchService.drivingRoute(from: start, to: end)
+        corridorRoute = res.route
+    }
+
+    /// Centers the map intelligently:
+    /// - Dining (Near Event): centers on the selected Event + nearby restaurants.
+    /// - Dining (Along the Way): frames the full Start -> Event corridor + en-route restaurants.
+    /// - Event / AMC Finder: fits the found places (or current location if none yet).
+    private func fitMapToContext(animated: Bool) {
+        var coords: [CLLocationCoordinate2D] = []
+        let userCoord = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+
+        if mode == .diningRandomizer, let eventGeo = eventCoordinate {
+            let eventCoord = CLLocationCoordinate2D(latitude: eventGeo.latitude, longitude: eventGeo.longitude)
+            coords.append(eventCoord)
+            if proximityMode == .alongTheWay {
+                coords.append(userCoord)
+            }
+            coords.append(contentsOf: displayedResults.prefix(35).map(\.coordinate))
+        } else if !displayedResults.isEmpty {
+            coords.append(contentsOf: displayedResults.prefix(25).map(\.coordinate))
+        } else {
+            coords.append(userCoord)
+        }
+
+        let region = Self.boundingRegion(for: coords)
+        if animated {
+            withAnimation(.easeInOut(duration: 0.4)) {
+                mapCameraPosition = .region(region)
+            }
