@@ -960,3 +960,31 @@ struct PlacePickerSheet: View {
         case .diningRandomizer: return "Tacos, ramen, Italian, burgers..."
         case .amcTheaterFinder: return "Search AMC locations"
         }
+    }
+
+    private func reviewFor(_ place: PlaceCandidate) -> FoodReview? {
+        reviews.first { $0.placeId == place.id || $0.placeName.caseInsensitiveCompare(place.name) == .orderedSame }
+    }
+
+    private func runSearch(customCenter: CLLocationCoordinate2D? = nil) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        let center = customCenter ?? locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        do {
+            switch mode {
+            case .diningRandomizer:
+                let eventGeo = customCenter.map { GeoCoordinate(latitude: $0.latitude, longitude: $0.longitude) }
+                    ?? eventCoordinate
+                    ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
+                results = try await searchService.searchDining(
+                    query: query.isEmpty ? "restaurant" : query,
+                    origin: locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude),
+                    event: eventGeo,
+                    mode: proximityMode,
+                    maxMiles: maxMiles,
+                    googlePlacesAPIKey: googlePlacesAPIKey
+                )
+            case .eventFinder:
+                let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
