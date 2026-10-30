@@ -900,3 +900,30 @@ struct PlacePickerSheet: View {
             withAnimation(.easeInOut(duration: 0.4)) {
                 mapCameraPosition = .region(region)
             }
+        } else {
+            mapCameraPosition = .region(region)
+        }
+    }
+
+    private static func boundingRegion(for coordinates: [CLLocationCoordinate2D]) -> MKCoordinateRegion {
+        guard let first = coordinates.first else {
+            return MKCoordinateRegion(
+                center: MapSearchService.defaultCoordinate,
+                latitudinalMeters: 12000,
+                longitudinalMeters: 12000
+            )
+        }
+
+        if coordinates.count == 1 {
+            return MKCoordinateRegion(
+                center: first,
+                latitudinalMeters: 6500,
+                longitudinalMeters: 6500
+            )
+        }
+
+        var minLat = first.latitude
+        var maxLat = first.latitude
+        var minLon = first.longitude
+        var maxLon = first.longitude
+
