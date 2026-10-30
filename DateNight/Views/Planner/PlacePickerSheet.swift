@@ -927,3 +927,36 @@ struct PlacePickerSheet: View {
         var minLon = first.longitude
         var maxLon = first.longitude
 
+        for c in coordinates {
+            minLat = min(minLat, c.latitude)
+            maxLat = max(maxLat, c.latitude)
+            minLon = min(minLon, c.longitude)
+            maxLon = max(maxLon, c.longitude)
+        }
+
+        let center = CLLocationCoordinate2D(
+            latitude: (minLat + maxLat) / 2.0,
+            longitude: (minLon + maxLon) / 2.0
+        )
+        let latDelta = max(0.03, (maxLat - minLat) * 1.45)
+        let lonDelta = max(0.03, (maxLon - minLon) * 1.45)
+        return MKCoordinateRegion(
+            center: center,
+            span: MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lonDelta)
+        )
+    }
+
+    private var navigationTitle: String {
+        switch mode {
+        case .eventFinder: return "Event Finder"
+        case .diningRandomizer: return "Food Picker & Randomizer"
+        case .amcTheaterFinder: return "Nearby AMC Theatres"
+        }
+    }
+
+    private var searchPrompt: String {
+        switch mode {
+        case .eventFinder: return "Search events, bars, bowling, music..."
+        case .diningRandomizer: return "Tacos, ramen, Italian, burgers..."
+        case .amcTheaterFinder: return "Search AMC locations"
+        }
