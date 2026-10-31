@@ -988,3 +988,30 @@ struct PlacePickerSheet: View {
                 )
             case .eventFinder:
                 let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty {
+                    results = await searchService.searchMixedEvents(
+                        near: center,
+                        radiusMiles: 15,
+                        googlePlacesAPIKey: googlePlacesAPIKey
+                    )
+                } else {
+                    results = try await searchService.searchPlaces(
+                        query: trimmed,
+                        near: center,
+                        radiusMiles: 15,
+                        googlePlacesAPIKey: googlePlacesAPIKey
+                    )
+                }
+            case .amcTheaterFinder:
+                results = try await searchService.searchPlaces(
+                    query: query.isEmpty ? "AMC" : query,
+                    near: center,
+                    radiusMiles: 25,
+                    googlePlacesAPIKey: googlePlacesAPIKey
+                )
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
