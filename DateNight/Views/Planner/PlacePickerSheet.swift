@@ -1015,3 +1015,36 @@ struct PlacePickerSheet: View {
         }
     }
 
+    private func spinRandomizer() {
+        let candidates = displayedResults.map { place -> RandomizerCandidate in
+            let rev = reviewFor(place)
+            return RandomizerCandidate(
+                id: place.id,
+                name: place.name,
+                category: place.category,
+                isChain: place.isChain,
+                previouslyVisited: rev != nil,
+                yourSentiment: rev?.yourSentiment,
+                partnerSentiment: rev?.partnerSentiment
+            )
+        }
+
+        var rng = SystemRandomNumberGenerator()
+        let picked = RandomizerEngine.pickRandom(
+            from: candidates,
+            options: RandomizerOptions(
+                newSpotsOnly: newSpotsOnly,
+                localOnly: localOnly,
+                excludeIds: skippedInSession
+            ),
+            using: &rng
+        )
+
+        if let picked, let match = displayedResults.first(where: { $0.id == picked.id }) {
+            featuredRandomPick = match
+        } else {
+            skippedInSession.removeAll()
+            featuredRandomPick = displayedResults.randomElement()
+        }
+    }
+}
