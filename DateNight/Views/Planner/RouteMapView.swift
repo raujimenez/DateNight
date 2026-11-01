@@ -32,3 +32,36 @@ private struct LookAroundSheetController: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator(onDismiss: onDismiss)
     }
+
+    func makeUIViewController(context: Context) -> MKLookAroundViewController {
+        let vc = MKLookAroundViewController(scene: scene)
+        vc.delegate = context.coordinator
+        vc.isNavigationEnabled = true
+        vc.showsRoadLabels = true
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: MKLookAroundViewController, context: Context) {}
+
+    final class Coordinator: NSObject, MKLookAroundViewControllerDelegate {
+        let onDismiss: () -> Void
+        init(onDismiss: @escaping () -> Void) { self.onDismiss = onDismiss }
+
+        func lookAroundViewControllerDidDismissFullScreen(_ viewController: MKLookAroundViewController) {
+            onDismiss()
+        }
+    }
+}
+
+struct RouteMapView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let origin: CLLocationCoordinate2D
+    let dinner: PlaceCandidate?
+    let event: PlaceCandidate?
+    let order: DateOrder
+    let leg1Route: MKRoute?
+    let leg2Route: MKRoute?
+    var onUpdateDinnerPin: ((CLLocationCoordinate2D) -> Void)?
+    var onUpdateEventPin: ((CLLocationCoordinate2D) -> Void)?
+
