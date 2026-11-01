@@ -65,3 +65,37 @@ struct RouteMapView: View {
     var onUpdateDinnerPin: ((CLLocationCoordinate2D) -> Void)?
     var onUpdateEventPin: ((CLLocationCoordinate2D) -> Void)?
 
+    @State private var cameraPosition: MapCameraPosition = .automatic
+    @State private var focusedStop: StopFocus = .dinner
+    @State private var mapStyleChoice: MapVisualStyle = .satellite
+    @State private var isMovingPin = false
+
+    @State private var presentedLookAround: PresentedLookAround?
+    @State private var isLoadingLookAround = false
+    @State private var statusNote: String?
+
+    private var activePlace: PlaceCandidate? {
+        switch focusedStop {
+        case .dinner: return dinner ?? event
+        case .event: return event ?? dinner
+        }
+    }
+
+    private var orderedStops: (first: PlaceCandidate?, second: PlaceCandidate?) {
+        switch order {
+        case .dinnerThenEvent: return (dinner, event)
+        case .eventThenDinner: return (event, dinner)
+        }
+    }
+
+    private var roadSnappedRouteEndpoint: CLLocationCoordinate2D? {
+        let route: MKRoute?
+        switch (focusedStop, order) {
+        case (.dinner, .dinnerThenEvent), (.event, .eventThenDinner):
+            route = leg1Route
+        case (.event, .dinnerThenEvent), (.dinner, .eventThenDinner):
+            route = leg2Route ?? leg1Route
+        }
+        guard let polyline = route?.polyline, polyline.pointCount > 0 else { return nil }
+        return polyline.points()[polyline.pointCount - 1].coordinate
+    }
