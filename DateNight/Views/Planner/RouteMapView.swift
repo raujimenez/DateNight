@@ -99,3 +99,37 @@ struct RouteMapView: View {
         guard let polyline = route?.polyline, polyline.pointCount > 0 else { return nil }
         return polyline.points()[polyline.pointCount - 1].coordinate
     }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                // Top controls
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        Picker("Inspect Stop", selection: $focusedStop) {
+                            if dinner != nil {
+                                Text("Dinner").tag(StopFocus.dinner)
+                            }
+                            if event != nil {
+                                Text("Event").tag(StopFocus.event)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        Picker("Map Style", selection: $mapStyleChoice) {
+                            ForEach(MapVisualStyle.allCases) { style in
+                                Text(style.rawValue).tag(style)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 165)
+                    }
+
+                    HStack {
+                        Toggle(isOn: $isMovingPin) {
+                            Label(
+                                isMovingPin ? "Tap map to place pin" : "Move Parking Pin",
+                                systemImage: isMovingPin ? "mappin.and.ellipse" : "hand.tap"
+                            )
+                            .font(.caption.weight(.semibold))
+                        }
