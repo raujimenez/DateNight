@@ -133,3 +133,31 @@ struct RouteMapView: View {
                             )
                             .font(.caption.weight(.semibold))
                         }
+                        .toggleStyle(.button)
+                        .tint(isMovingPin ? DateNightTheme.rose : .secondary)
+
+                        Spacer()
+
+                        if let place = activePlace {
+                            Button {
+                                zoomToPlace(place)
+                            } label: {
+                                Label("Zoom Parking", systemImage: "plus.magnifyingglass")
+                                    .font(.caption.weight(.semibold))
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(.bar)
+
+                // Responsive Satellite / Standard Map
+                MapReader { proxy in
+                    Map(position: $cameraPosition) {
+                        Annotation("Start", coordinate: origin) {
+                            pinBadge(icon: "house.fill", color: .blue, label: "Start")
+                        }
+
