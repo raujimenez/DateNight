@@ -195,3 +195,37 @@ struct RouteMapView: View {
                                 .stroke(DateNightTheme.indigo, lineWidth: 5)
                         }
                     }
+                    .mapStyle(
+                        mapStyleChoice == .satellite
+                            ? .hybrid(elevation: .flat)
+                            : .standard(elevation: .flat)
+                    )
+                    .overlay {
+                        if isMovingPin {
+                            Color.clear
+                                .contentShape(Rectangle())
+                                .onTapGesture { screenPoint in
+                                    guard let newCoord = proxy.convert(screenPoint, from: .local) else { return }
+                                    switch focusedStop {
+                                    case .dinner where dinner != nil:
+                                        onUpdateDinnerPin?(newCoord)
+                                    case .event where event != nil:
+                                        onUpdateEventPin?(newCoord)
+                                    default:
+                                        if dinner != nil {
+                                            onUpdateDinnerPin?(newCoord)
+                                        } else if event != nil {
+                                            onUpdateEventPin?(newCoord)
+                                        }
+                                    }
+                                    isMovingPin = false
+                                    statusNote = "Parking pin updated! Both Apple & Google Maps routes now target this spot."
+                                }
+                        }
+                    }
+                    .mapControls {
+                        MapCompass()
+                        MapScaleView()
+                    }
+                }
+
