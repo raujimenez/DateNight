@@ -161,3 +161,37 @@ struct RouteMapView: View {
                             pinBadge(icon: "house.fill", color: .blue, label: "Start")
                         }
 
+                        if let dinner {
+                            let stepNum = order == .dinnerThenEvent ? "1" : "2"
+                            let tag = dinner.isCustomParkingPin ? "\(stepNum) (P)" : stepNum
+                            Annotation("\(stepNum). \(dinner.name)", coordinate: dinner.coordinate) {
+                                pinBadge(
+                                    icon: dinner.isCustomParkingPin ? "parkingsign.circle.fill" : "fork.knife",
+                                    color: .orange,
+                                    label: tag
+                                )
+                            }
+                        }
+
+                        if let event {
+                            let stepNum = order == .dinnerThenEvent ? "2" : "1"
+                            let tag = event.isCustomParkingPin ? "\(stepNum) (P)" : stepNum
+                            Annotation("\(stepNum). \(event.name)", coordinate: event.coordinate) {
+                                pinBadge(
+                                    icon: event.isCustomParkingPin ? "parkingsign.circle.fill" : "sparkles",
+                                    color: .purple,
+                                    label: tag
+                                )
+                            }
+                        }
+
+                        if let leg1Route {
+                            MapPolyline(leg1Route.polyline)
+                                .stroke(DateNightTheme.rose, lineWidth: 5)
+                        }
+
+                        if let leg2Route {
+                            MapPolyline(leg2Route.polyline)
+                                .stroke(DateNightTheme.indigo, lineWidth: 5)
+                        }
+                    }
