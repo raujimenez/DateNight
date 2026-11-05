@@ -229,3 +229,41 @@ struct RouteMapView: View {
                     }
                 }
 
+                // Bottom Parking Scout & Multi-Stop Navigation Bar
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(activePlace?.name ?? "Stop")
+                            .font(.subheadline.bold())
+                        Text(statusNote ?? "Tap Street View to scout parking, or open both stops in Apple or Google Maps.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    HStack(spacing: 8) {
+                        Button {
+                            if let coord = activePlace?.coordinate {
+                                Task { await launchStreetView(for: coord) }
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                if isLoadingLookAround {
+                                    ProgressView().controlSize(.mini)
+                                } else {
+                                    Image(systemName: "binoculars.fill")
+                                }
+                                Text(isLoadingLookAround ? "Opening..." : "Street View")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(DateNightTheme.rose)
+                        .disabled(isLoadingLookAround || activePlace == nil)
+
+                        Button {
+                            PlaceCandidate.openMultiStopInAppleMaps(first: orderedStops.first, second: orderedStops.second)
+                        } label: {
+                            Label("Apple Maps", systemImage: "car.fill")
+                                .font(.caption.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                        }
