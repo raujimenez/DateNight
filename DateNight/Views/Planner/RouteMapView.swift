@@ -267,3 +267,32 @@ struct RouteMapView: View {
                                 .font(.caption.weight(.bold))
                                 .frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(.bordered)
+
+                        Button {
+                            PlaceCandidate.openMultiStopInGoogleMaps(first: orderedStops.first, second: orderedStops.second)
+                        } label: {
+                            Label("Google Maps", systemImage: "map.fill")
+                                .font(.caption.weight(.bold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                .padding()
+                .background(.ultraThinMaterial)
+            }
+            .navigationTitle("Route & Parking Scout")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .fullScreenCover(item: $presentedLookAround) { item in
+                ZStack(alignment: .topTrailing) {
+                    LookAroundSheetController(scene: item.scene) {
+                        presentedLookAround = nil
+                    }
+                    .ignoresSafeArea()
+
