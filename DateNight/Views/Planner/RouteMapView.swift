@@ -330,3 +330,35 @@ struct RouteMapView: View {
             }
         }
     }
+
+    private func zoomToPlace(_ place: PlaceCandidate) {
+        withAnimation(.easeInOut(duration: 0.35)) {
+            cameraPosition = .region(
+                MKCoordinateRegion(
+                    center: place.coordinate,
+                    latitudinalMeters: 350,
+                    longitudinalMeters: 350
+                )
+            )
+        }
+    }
+
+    /// Tries native Apple Look Around first (road-snapped), and if Apple doesn't cover that
+    /// suburb/lot, automatically opens Google Street View at the road-snapped coordinate so
+    /// the Street View button ALWAYS shows street-level imagery.
+    private func launchStreetView(for coordinate: CLLocationCoordinate2D) async {
+        isLoadingLookAround = true
+        statusNote = nil
+        defer { isLoadingLookAround = false }
+
+        let targetRoad = roadSnappedRouteEndpoint ?? coordinate
+        var candidates: [CLLocationCoordinate2D] = [coordinate]
+        if let snapped = roadSnappedRouteEndpoint {
+            candidates.append(snapped)
+        }
+        let d: Double = 0.00045
+        candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude + d, longitude: coordinate.longitude))
+        candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude - d, longitude: coordinate.longitude))
+        candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude + d))
+        candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude - d))
+
