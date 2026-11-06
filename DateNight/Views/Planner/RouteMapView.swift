@@ -296,3 +296,37 @@ struct RouteMapView: View {
                     }
                     .ignoresSafeArea()
 
+                    Button {
+                        presentedLookAround = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title)
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, .black.opacity(0.6))
+                    }
+                    .padding(.top, 54)
+                    .padding(.trailing, 18)
+                }
+            }
+            .onAppear {
+                if dinner == nil && event != nil {
+                    focusedStop = .event
+                }
+                if let place = activePlace {
+                    cameraPosition = .region(
+                        MKCoordinateRegion(
+                            center: place.coordinate,
+                            latitudinalMeters: 900,
+                            longitudinalMeters: 900
+                        )
+                    )
+                }
+            }
+            .onChange(of: focusedStop) { _, _ in
+                statusNote = nil
+                if let place = activePlace {
+                    zoomToPlace(place)
+                }
+            }
+        }
+    }
