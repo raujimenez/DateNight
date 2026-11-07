@@ -61,3 +61,39 @@ final class AMCShowtimeService {
             return []
         }
 
+        // Pull today's movies from the first day entry
+        guard let firstDay = showtimesArray.first,
+              let movies = firstDay["movies"] as? [[String: Any]] else {
+            return []
+        }
+
+        return movies.compactMap { movie in
+            guard let name = movie["name"] as? String else { return nil }
+            let showingGroups = movie["showing"] as? [[String: Any]] ?? []
+            var allTimes: [String] = []
+            var detectedFormat: String?
+            for group in showingGroups {
+                if detectedFormat == nil, let type = group["type"] as? String, !type.isEmpty {
+                    detectedFormat = type
+                }
+                if let times = group["time"] as? [String] {
+                    allTimes.append(contentsOf: times)
+                }
+            }
+            guard !allTimes.isEmpty else { return nil }
+            return MovieShowing(
+                id: "\(name)-\(allTimes.joined(separator: ","))",
+                title: name,
+                format: detectedFormat,
+                times: allTimes
+            )
+        }
+    }
+
+    /// Parses a showtime string like "7:15pm" or "19:30" into a `Date` on the selected day.
+    static func parseShowtime(_ raw: String, on day: Date) -> Date? {
+        let cleaned = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: " ", with: "")
+            .uppercased()
+
