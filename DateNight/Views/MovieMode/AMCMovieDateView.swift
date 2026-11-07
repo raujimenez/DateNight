@@ -97,3 +97,32 @@ final class AMCShowtimeService {
             .replacingOccurrences(of: " ", with: "")
             .uppercased()
 
+        let formats = ["h:mma", "hh:mma", "H:mm", "ha"]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+
+        for fmt in formats {
+            formatter.dateFormat = fmt
+            if let parsed = formatter.date(from: cleaned) {
+                let cal = Calendar.current
+                let timeParts = cal.dateComponents([.hour, .minute], from: parsed)
+                return cal.date(
+                    bySettingHour: timeParts.hour ?? 19,
+                    minute: timeParts.minute ?? 0,
+                    second: 0,
+                    of: day
+                )
+            }
+        }
+        return nil
+    }
+}
+
+private struct InAppSafariSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        SFSafariViewController(url: url)
+    }
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
+}
+
