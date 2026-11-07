@@ -126,3 +126,33 @@ private struct InAppSafariSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }
 
+struct AMCMovieDateView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(LocationManager.self) private var locationManager
+    @Query private var favoriteTheaters: [FavoriteTheater]
+    @Query private var reviews: [FoodReview]
+    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+
+    @State private var currentStep: MovieStep = .movie
+    @State private var selectedDate: Date = Date()
+    @State private var movieTitle: String = ""
+    @State private var selectedShowtimeLabel: String = ""
+    @State private var showtime: Date = Calendar.current.date(bySettingHour: 19, minute: 15, second: 0, of: Date()) ?? Date()
+    @State private var movieRuntimeMinutes: Int = 135
+    @State private var order: DateOrder = .dinnerThenEvent
+    @State private var quickMealMinutes: Int = 50
+    @State private var proximityMode: DiningProximityMode = .alongTheWay
+
+    @State private var selectedTheater: PlaceCandidate?
+    @State private var selectedFood: PlaceCandidate?
+    @State private var driveToFirstMinutes: Int = 15
+    @State private var driveBetweenMinutes: Int = 8
+    @State private var leg1Route: MKRoute?
+    @State private var leg2Route: MKRoute?
+
+    // Live showtime list state
+    @State private var liveShowings: [MovieShowing] = []
+    @State private var isLoadingShowtimes = false
+    @State private var showShowtimeKeySetup = false
+    @State private var liveBrowserURL: URL?
+
