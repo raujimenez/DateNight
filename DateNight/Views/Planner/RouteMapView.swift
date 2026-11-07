@@ -362,3 +362,38 @@ struct RouteMapView: View {
         candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude + d))
         candidates.append(CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude - d))
 
+        for point in candidates {
+            if Task.isCancelled { return }
+            let request = MKLookAroundSceneRequest(coordinate: point)
+            if let scene = try? await request.scene {
+                presentedLookAround = PresentedLookAround(scene: scene)
+                return
+            }
+        }
+
+        // Apple Look Around doesn't cover this area — seamlessly open Google Street View instead!
+        statusNote = "Opening Google Street View for this area..."
+        let gsvURL = URL(string: "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=\(targetRoad.latitude),\(targetRoad.longitude)")
+        if let gsvURL {
+            _ = await UIApplication.shared.open(gsvURL)
+        }
+    }
+
+    private func pinBadge(icon: String, color: Color, label: String) -> some View {
+        VStack(spacing: 2) {
+            ZStack {
+                Circle()
+                    .fill(color)
+                    .frame(width: 34, height: 34)
+                Image(systemName: icon)
+                    .foregroundStyle(.white)
+                    .font(.system(size: 15, weight: .bold))
+            }
+            Text(label)
+                .font(.caption2.bold())
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(.ultraThinMaterial, in: Capsule())
+        }
+    }
+}
