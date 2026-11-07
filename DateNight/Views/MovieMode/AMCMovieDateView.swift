@@ -29,3 +29,35 @@ enum MovieStep: Int, CaseIterable, Identifiable {
     }
 }
 
+struct MovieShowing: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let format: String?
+    let times: [String]
+}
+
+/// Fetches live theater showtimes via SerpApi (Google Showtimes) when a free API key is configured.
+@MainActor
+final class AMCShowtimeService {
+    func fetchShowtimes(theaterName: String, address: String, serpAPIKey: String) async -> [MovieShowing] {
+        let key = serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else { return [] }
+
+        let query = "\(theaterName) showtimes"
+        var comps = URLComponents(string: "https://serpapi.com/search.json")
+        comps?.queryItems = [
+            URLQueryItem(name: "engine", value: "google"),
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "location", value: address.isEmpty ? "Dallas, Texas" : address),
+            URLQueryItem(name: "api_key", value: key)
+        ]
+        guard let url = comps?.url else { return [] }
+
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              let http = response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let showtimesArray = json["showtimes"] as? [[String: Any]] else {
+            return []
+        }
+
