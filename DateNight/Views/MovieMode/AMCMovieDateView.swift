@@ -156,3 +156,33 @@ struct AMCMovieDateView: View {
     @State private var showShowtimeKeySetup = false
     @State private var liveBrowserURL: URL?
 
+    @State private var showTheaterPicker = false
+    @State private var showFoodPicker = false
+    @State private var showMapSheet = false
+
+    private let searchService = MapSearchService()
+    private let showtimeService = AMCShowtimeService()
+    private let quickShowtimeSlots = ["4:30 PM", "5:15 PM", "6:00 PM", "6:45 PM", "7:15 PM", "7:45 PM", "8:30 PM", "9:15 PM"]
+
+    private var timeline: ComputedTimeline {
+        TimelineEngine.compute(
+            TimelineInput(
+                order: order,
+                anchor: .eventStart,
+                anchorTime: showtime,
+                dinnerDurationMinutes: quickMealMinutes,
+                eventDurationMinutes: movieRuntimeMinutes,
+                bufferMinutes: 15,
+                driveToFirstStopMinutes: driveToFirstMinutes,
+                driveBetweenStopsMinutes: driveBetweenMinutes,
+                dinnerName: selectedFood?.name ?? "Quick Local Bite",
+                eventName: movieTitle.isEmpty ? (selectedTheater?.name ?? "AMC Movie") : "\(movieTitle) @ \(selectedTheater?.name ?? "AMC")"
+            )
+        )
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DateNightBackdrop(accent: DateNightTheme.crimson)
+
