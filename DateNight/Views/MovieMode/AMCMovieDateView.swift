@@ -186,3 +186,42 @@ struct AMCMovieDateView: View {
             ZStack {
                 DateNightBackdrop(accent: DateNightTheme.crimson)
 
+                VStack(spacing: 0) {
+                    // Slim 3-Step Bar
+                    HStack(spacing: 8) {
+                        ForEach(MovieStep.allCases) { step in
+                            let isActive = step == currentStep
+                            let isDone = step.rawValue < currentStep.rawValue
+                            Button {
+                                withAnimation(.snappy) { currentStep = step }
+                            } label: {
+                                VStack(spacing: 5) {
+                                    Capsule()
+                                        .fill(isActive || isDone ? DateNightTheme.crimson : Color.secondary.opacity(0.22))
+                                        .frame(height: 4)
+                                    Text(step.label)
+                                        .font(.caption2.weight(isActive ? .bold : .medium))
+                                        .foregroundStyle(isActive ? DateNightTheme.crimson : .secondary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .padding(.bottom, 10)
+
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text(currentStep.headline)
+                                .font(.title2.bold())
+                                .padding(.horizontal, 4)
+
+                            switch currentStep {
+                            case .movie:
+                                stepMovie
+                            case .food:
+                                stepFood
+                            case .schedule:
+                                stepSchedule
+                            }
