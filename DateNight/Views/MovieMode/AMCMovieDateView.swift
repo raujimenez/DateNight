@@ -225,3 +225,31 @@ struct AMCMovieDateView: View {
                             case .schedule:
                                 stepSchedule
                             }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 6)
+                        .padding(.bottom, 24)
+                    }
+
+                    // Bottom Guided Navigation
+                    HStack(spacing: 12) {
+                        if currentStep != .movie {
+                            Button {
+                                withAnimation(.snappy) {
+                                    currentStep = MovieStep(rawValue: currentStep.rawValue - 1) ?? .movie
+                                }
+                            } label: {
+                                Label("Back", systemImage: "chevron.left")
+                                    .font(.subheadline.weight(.semibold))
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 14)
+                                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if currentStep != .schedule {
+                            Button {
+                                withAnimation(.snappy) {
+                                    currentStep = MovieStep(rawValue: currentStep.rawValue + 1) ?? .schedule
+                                }
