@@ -253,3 +253,32 @@ struct AMCMovieDateView: View {
                                 withAnimation(.snappy) {
                                     currentStep = MovieStep(rawValue: currentStep.rawValue + 1) ?? .schedule
                                 }
+                            } label: {
+                                HStack {
+                                    Text(currentStep == .movie ? "Next: Quick Bite" : "See Movie Timeline")
+                                        .font(.headline)
+                                    Image(systemName: "arrow.right")
+                                        .font(.subheadline.bold())
+                                }
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(DateNightTheme.cinemaGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                        } else {
+                            Button { showMapSheet = true } label: {
+                                Label("Scout Parking & Street View", systemImage: "binoculars.fill")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(DateNightTheme.cinemaGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                            .disabled(selectedFood == nil && selectedTheater == nil)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.ultraThinMaterial)
+                }
+            }
