@@ -282,3 +282,42 @@ struct AMCMovieDateView: View {
                     .background(.ultraThinMaterial)
                 }
             }
+            .navigationTitle("AMC A-List")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        openAMCApp()
+                    } label: {
+                        Label("AMC", systemImage: "ticket.fill")
+                            .font(.caption.bold())
+                    }
+                }
+            }
+            .sheet(isPresented: $showTheaterPicker) {
+                PlacePickerSheet(
+                    mode: .amcTheaterFinder,
+                    eventCoordinate: nil,
+                    proximityMode: .nearEvent,
+                    maxMiles: 20,
+                    reviews: reviews
+                ) { picked in
+                    selectedTheater = picked
+                    Task {
+                        await updateDriveTimes()
+                        await loadLiveShowtimes()
+                    }
+                }
+            }
+            .sheet(isPresented: $showFoodPicker) {
+                PlacePickerSheet(
+                    mode: .diningRandomizer,
+                    eventCoordinate: selectedTheater?.geoCoordinate,
+                    eventName: selectedTheater?.name,
+                    proximityMode: proximityMode,
+                    maxMiles: 3.5,
+                    reviews: reviews
+                ) { picked in
+                    selectedFood = picked
+                    Task { await updateDriveTimes() }
+                }
