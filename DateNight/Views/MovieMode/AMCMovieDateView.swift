@@ -321,3 +321,34 @@ struct AMCMovieDateView: View {
                     selectedFood = picked
                     Task { await updateDriveTimes() }
                 }
+            }
+            .sheet(isPresented: $showMapSheet) {
+                RouteMapView(
+                    origin: locationManager.currentLocation ?? MapSearchService.defaultCoordinate,
+                    dinner: selectedFood,
+                    event: selectedTheater,
+                    order: order,
+                    leg1Route: leg1Route,
+                    leg2Route: leg2Route,
+                    onUpdateDinnerPin: { newCoord in
+                        if let current = selectedFood {
+                            selectedFood = current.withCustomParkingPin(newCoord)
+                            Task { await updateDriveTimes() }
+                        }
+                    },
+                    onUpdateEventPin: { newCoord in
+                        if let current = selectedTheater {
+                            selectedTheater = current.withCustomParkingPin(newCoord)
+                            Task { await updateDriveTimes() }
+                        }
+                    }
+                )
+            }
+            .sheet(isPresented: Binding(
+                get: { liveBrowserURL != nil },
+                set: { if !$0 { liveBrowserURL = nil } }
+            )) {
+                if let url = liveBrowserURL {
+                    InAppSafariSheet(url: url)
+                        .ignoresSafeArea()
+                }
