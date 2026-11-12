@@ -383,3 +383,37 @@ struct AMCMovieDateView: View {
                     }
                 }
             }
+
+            // Theater Picker Card
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !favoriteTheaters.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(favoriteTheaters) { fav in
+                                    Button {
+                                        selectedTheater = PlaceCandidate(
+                                            id: fav.id.uuidString,
+                                            name: fav.name,
+                                            category: "AMC",
+                                            address: fav.address,
+                                            latitude: fav.latitude,
+                                            longitude: fav.longitude,
+                                            phoneNumber: nil,
+                                            url: nil,
+                                            distanceMiles: nil,
+                                            detourMiles: nil,
+                                            isChain: false
+                                        )
+                                        Task {
+                                            await updateDriveTimes()
+                                            await loadLiveShowtimes()
+                                        }
+                                    } label: {
+                                        Label(fav.name, systemImage: "star.fill")
+                                            .font(.caption.weight(.semibold))
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(DateNightTheme.crimson.opacity(0.14), in: Capsule())
+                                            .foregroundStyle(DateNightTheme.crimson)
+                                    }
