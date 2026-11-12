@@ -352,3 +352,34 @@ struct AMCMovieDateView: View {
                     InAppSafariSheet(url: url)
                         .ignoresSafeArea()
                 }
+            }
+        }
+    }
+
+    private var stepMovie: some View {
+        VStack(spacing: 14) {
+            // Quick shortcuts for AMC App & Apple Wallet
+            HStack(spacing: 10) {
+                Button { openAMCApp() } label: {
+                    GlassCard {
+                        HStack(spacing: 8) {
+                            Image(systemName: "ticket.fill").foregroundStyle(DateNightTheme.crimson)
+                            Text("AMC App").font(.subheadline.bold()).foregroundStyle(.primary)
+                            Spacer()
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+
+                if let walletURL = URL(string: "shoebox://") {
+                    Link(destination: walletURL) {
+                        GlassCard {
+                            HStack(spacing: 8) {
+                                Image(systemName: "wallet.pass.fill").foregroundStyle(.primary)
+                                Text("Wallet").font(.subheadline.bold()).foregroundStyle(.primary)
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+            }
