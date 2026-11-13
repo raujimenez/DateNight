@@ -479,3 +479,31 @@ struct AMCMovieDateView: View {
                         }
                     }
                 }
+
+                if isLoadingShowtimes {
+                    GlassCard {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Loading today's AMC showtimes...")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                } else if !liveShowings.isEmpty {
+                    ForEach(liveShowings) { showing in
+                        GlassCard {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack {
+                                    Text(showing.title)
+                                        .font(.headline.bold())
+                                    Spacer()
+                                    if let format = showing.format {
+                                        Text(format)
+                                            .font(.caption2.bold())
+                                            .padding(.horizontal, 7)
+                                            .padding(.vertical, 3)
+                                            .background(DateNightTheme.crimson.opacity(0.15), in: Capsule())
+                                            .foregroundStyle(DateNightTheme.crimson)
+                                    }
+                                }
+
