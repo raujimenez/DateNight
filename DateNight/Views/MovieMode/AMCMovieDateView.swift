@@ -441,3 +441,41 @@ struct AMCMovieDateView: View {
                     }
                     .buttonStyle(.plain)
 
+                    if let theater = selectedTheater,
+                       !favoriteTheaters.contains(where: { $0.name == theater.name }) {
+                        Button {
+                            modelContext.insert(
+                                FavoriteTheater(
+                                    name: theater.name,
+                                    address: theater.address,
+                                    latitude: theater.latitude,
+                                    longitude: theater.longitude
+                                )
+                            )
+                        } label: {
+                            Label("Save Favorite AMC", systemImage: "star")
+                                .font(.caption.bold())
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(DateNightTheme.crimson)
+                    }
+                }
+            }
+
+            // Live Showtimes List (Selectable Showtime Pills — Zero Typing!)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    SectionTitle(
+                        title: "Showtimes",
+                        subtitle: selectedTheater == nil ? "Pick AMC above" : (liveShowings.isEmpty ? "Tap a time or browse live" : "\(liveShowings.count) movies today")
+                    )
+                    if let theater = selectedTheater {
+                        Button {
+                            openLiveShowtimesBrowser(for: theater)
+                        } label: {
+                            Label("Live List", systemImage: "safari.fill")
+                                .font(.caption.bold())
+                                .foregroundStyle(DateNightTheme.crimson)
+                        }
+                    }
+                }
