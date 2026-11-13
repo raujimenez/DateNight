@@ -417,3 +417,27 @@ struct AMCMovieDateView: View {
                                             .background(DateNightTheme.crimson.opacity(0.14), in: Capsule())
                                             .foregroundStyle(DateNightTheme.crimson)
                                     }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+
+                    Button { showTheaterPicker = true } label: {
+                        HStack(spacing: 12) {
+                            IconMedallion(systemName: "film.fill", colors: [DateNightTheme.crimson, .orange])
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(selectedTheater?.name ?? "Select Your AMC Theater")
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+                                Text(selectedTheater?.address ?? "Tap to pick a nearby AMC location")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
