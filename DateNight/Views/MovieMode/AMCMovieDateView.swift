@@ -639,3 +639,31 @@ struct AMCMovieDateView: View {
                 }
             }
 
+            Button { showFoodPicker = true } label: {
+                GlassCard {
+                    HStack(spacing: 14) {
+                        IconMedallion(systemName: "dice.fill", colors: [.orange, DateNightTheme.rose], size: 46)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(selectedFood?.name ?? "Pick or Spin a Quick Local Bite")
+                                .font(.headline.bold())
+                                .foregroundStyle(.primary)
+                            if let food = selectedFood {
+                                Text("\(food.estimatedCostForTwo) • \(food.address)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            } else {
+                                Text("Local spots \(proximityMode.rawValue.lowercased()) with cost estimates")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
