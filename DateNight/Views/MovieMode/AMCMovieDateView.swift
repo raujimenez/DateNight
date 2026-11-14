@@ -507,3 +507,40 @@ struct AMCMovieDateView: View {
                                     }
                                 }
 
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 8) {
+                                        ForEach(showing.times, id: \.self) { timeStr in
+                                            let isPicked = movieTitle == showing.title && selectedShowtimeLabel == timeStr
+                                            Button {
+                                                selectLiveShowtime(movie: showing.title, timeString: timeStr)
+                                            } label: {
+                                                Text(timeStr)
+                                                    .font(.caption.bold().monospacedDigit())
+                                                    .padding(.horizontal, 12)
+                                                    .padding(.vertical, 8)
+                                                    .background(isPicked ? DateNightTheme.crimson : Color.secondary.opacity(0.14), in: Capsule())
+                                                    .foregroundStyle(isPicked ? .white : .primary)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Clean zero-typing showtime selector + one-tap in-app live showtime sheet
+                    GlassCard {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if let theater = selectedTheater {
+                                Button {
+                                    openLiveShowtimesBrowser(for: theater)
+                                } label: {
+                                    HStack {
+                                        Image(systemName: "film.stack.fill")
+                                        Text("Browse Today's Live Showtimes at \(theater.name)")
+                                            .font(.subheadline.bold())
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right")
+                                    }
