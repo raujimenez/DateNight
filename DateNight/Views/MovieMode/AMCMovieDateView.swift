@@ -544,3 +544,35 @@ struct AMCMovieDateView: View {
                                         Spacer()
                                         Image(systemName: "arrow.up.right")
                                     }
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 11)
+                                    .background(DateNightTheme.cinemaGradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            Text("Tap your showtime:")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 78), spacing: 8)], spacing: 8) {
+                                ForEach(quickShowtimeSlots, id: \.self) { slot in
+                                    let isSelected = selectedShowtimeLabel == slot
+                                    Button {
+                                        selectLiveShowtime(movie: selectedTheater?.name ?? "AMC Movie", timeString: slot)
+                                    } label: {
+                                        Text(slot)
+                                            .font(.caption.bold().monospacedDigit())
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(isSelected ? DateNightTheme.crimson : Color.secondary.opacity(0.12), in: Capsule())
+                                            .foregroundStyle(isSelected ? .white : .primary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+
+                            DatePicker("Or pick exact time", selection: $showtime, displayedComponents: [.date, .hourAndMinute])
+                                .font(.caption.weight(.semibold))
+
