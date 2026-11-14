@@ -704,3 +704,34 @@ struct AMCMovieDateView: View {
                             .padding(.bottom, 10)
                     }
 
+                    ForEach(Array(timeline.steps.enumerated()), id: \.element.id) { index, step in
+                        HStack(alignment: .top, spacing: 14) {
+                            VStack(spacing: 0) {
+                                Circle()
+                                    .fill(step.kind == .event ? DateNightTheme.crimson : .orange)
+                                    .frame(width: 11, height: 11)
+                                    .padding(.top, 4)
+                                if index < timeline.steps.count - 1 {
+                                    Rectangle()
+                                        .fill(Color.secondary.opacity(0.25))
+                                        .frame(width: 2)
+                                        .frame(minHeight: 28)
+                                }
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(step.startTime.formatted(date: .omitted, time: .shortened))
+                                    .font(.caption.bold().monospacedDigit())
+                                    .foregroundStyle(DateNightTheme.crimson)
+                                Text(step.title)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(step.subtitle)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.bottom, index < timeline.steps.count - 1 ? 12 : 0)
+                            Spacer()
+                        }
+                    }
+                }
+            }
+
