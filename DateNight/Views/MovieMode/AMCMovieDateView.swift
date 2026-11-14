@@ -667,3 +667,40 @@ struct AMCMovieDateView: View {
         }
     }
 
+    private var stepSchedule: some View {
+        VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label("AMC A-LIST", systemImage: "ticket.fill")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(.white.opacity(0.20), in: Capsule())
+                    Spacer()
+                    Text("Showtime \(showtime.formatted(date: .omitted, time: .shortened))")
+                        .font(.caption.bold())
+                }
+                Text(movieTitle.isEmpty ? "Leave Home By" : movieTitle)
+                    .font(.subheadline.weight(.medium))
+                    .opacity(0.9)
+                Text(timeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                Text("Includes 15m buffer for parking, A-List QR scan & concessions.")
+                    .font(.caption)
+                    .opacity(0.85)
+            }
+            .foregroundStyle(.white)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DateNightTheme.cinemaGradient, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+            GlassCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let warning = timeline.warning {
+                        Label(warning, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.orange)
+                            .padding(.bottom, 10)
+                    }
+
