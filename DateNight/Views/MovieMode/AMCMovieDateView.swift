@@ -607,3 +607,35 @@ struct AMCMovieDateView: View {
                                     }
                                     .padding(.top, 6)
                                 }
+                                .font(.caption.weight(.semibold))
+                                .tint(DateNightTheme.crimson)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var stepFood: some View {
+        VStack(spacing: 14) {
+            GlassCard {
+                VStack(spacing: 12) {
+                    Picker("Eat", selection: $order) {
+                        Text("Before Movie").tag(DateOrder.dinnerThenEvent)
+                        Text("After Movie").tag(DateOrder.eventThenDinner)
+                    }
+                    .pickerStyle(.segmented)
+
+                    Picker("Search Area", selection: $proximityMode) {
+                        ForEach(DiningProximityMode.allCases) { mode in
+                            Text(mode.rawValue).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Stepper("Meal Time: \(quickMealMinutes) min", value: $quickMealMinutes, in: 30...120, step: 10)
+                        .font(.subheadline)
+                }
+            }
+
