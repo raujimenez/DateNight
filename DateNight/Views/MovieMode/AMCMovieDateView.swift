@@ -576,3 +576,34 @@ struct AMCMovieDateView: View {
                             DatePicker("Or pick exact time", selection: $showtime, displayedComponents: [.date, .hourAndMinute])
                                 .font(.caption.weight(.semibold))
 
+                            if serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Divider()
+                                DisclosureGroup("Load Live Showtimes Natively (Free Key)", isExpanded: $showShowtimeKeySetup) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Paste a free SerpApi key once and every AMC you pick will load today's movies & tappable showtimes right here inside the app:")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+
+                                        SecureField("Paste SerpApi key", text: $serpAPIKey)
+                                            .textFieldStyle(.roundedBorder)
+                                            .textInputAutocapitalization(.never)
+                                            .autocorrectionDisabled()
+
+                                        HStack {
+                                            if let signupURL = URL(string: "https://serpapi.com/users/sign_up") {
+                                                Link("Get Free Key", destination: signupURL)
+                                                    .font(.caption.bold())
+                                            }
+                                            Spacer()
+                                            Button("Load Now") {
+                                                showShowtimeKeySetup = false
+                                                Task { await loadLiveShowtimes() }
+                                            }
+                                            .buttonStyle(.borderedProminent)
+                                            .tint(DateNightTheme.crimson)
+                                            .controlSize(.small)
+                                            .disabled(serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                        }
+                                    }
+                                    .padding(.top, 6)
+                                }
