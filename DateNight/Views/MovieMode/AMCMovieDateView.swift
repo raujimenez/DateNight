@@ -735,3 +735,36 @@ struct AMCMovieDateView: View {
                 }
             }
 
+            if selectedFood != nil || selectedTheater != nil {
+                HStack(spacing: 10) {
+                    Button {
+                        let first = order == .dinnerThenEvent ? selectedFood : selectedTheater
+                        let second = order == .dinnerThenEvent ? selectedTheater : selectedFood
+                        PlaceCandidate.openMultiStopInAppleMaps(first: first, second: second)
+                    } label: {
+                        GlassCard {
+                            HStack {
+                                Image(systemName: "car.fill").foregroundStyle(.blue)
+                                Text("Apple Maps (2 Stops)")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        let first = order == .dinnerThenEvent ? selectedFood : selectedTheater
+                        let second = order == .dinnerThenEvent ? selectedTheater : selectedFood
+                        PlaceCandidate.openMultiStopInGoogleMaps(first: first, second: second)
+                    } label: {
+                        GlassCard {
+                            HStack {
+                                Image(systemName: "map.fill").foregroundStyle(.green)
+                                Text("Google Maps (2 Stops)")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                            }
+                        }
