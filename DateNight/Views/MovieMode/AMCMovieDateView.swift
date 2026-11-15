@@ -800,3 +800,35 @@ struct AMCMovieDateView: View {
         )
     }
 
+    private func openLiveShowtimesBrowser(for theater: PlaceCandidate) {
+        let q = "\(theater.name) showtimes today".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "AMC+showtimes"
+        liveBrowserURL = URL(string: "https://www.google.com/search?q=\(q)")
+    }
+
+    private func openAMCApp() {
+        let appScheme = URL(string: "amctheatres://")!
+        let webFallback = URL(string: "https://www.amctheatres.com/movies")!
+        if UIApplication.shared.canOpenURL(appScheme) {
+            UIApplication.shared.open(appScheme)
+        } else {
+            UIApplication.shared.open(webFallback)
+        }
+    }
+
+    private func updateDriveTimes() async {
+        let origin = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let first = order == .dinnerThenEvent ? selectedFood?.coordinate : selectedTheater?.coordinate
+        let second = order == .dinnerThenEvent ? selectedTheater?.coordinate : selectedFood?.coordinate
+
+        if let first {
+            let r1 = await searchService.drivingRoute(from: origin, to: first)
+            leg1Route = r1.route
+            driveToFirstMinutes = r1.minutes
+            if let second {
+                let r2 = await searchService.drivingRoute(from: first, to: second)
+                leg2Route = r2.route
+                driveBetweenMinutes = r2.minutes
+            }
+        }
+    }
+}
