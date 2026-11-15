@@ -768,3 +768,35 @@ struct AMCMovieDateView: View {
                                 Spacer()
                             }
                         }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func selectLiveShowtime(movie: String, timeString: String) {
+        withAnimation(.snappy) {
+            movieTitle = movie
+            selectedShowtimeLabel = timeString
+            if let parsed = AMCShowtimeService.parseShowtime(timeString, on: selectedDate) {
+                showtime = parsed
+            }
+        }
+    }
+
+    private func loadLiveShowtimes() async {
+        guard let theater = selectedTheater else { return }
+        guard !serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            liveShowings = []
+            return
+        }
+        isLoadingShowtimes = true
+        defer { isLoadingShowtimes = false }
+        liveShowings = await showtimeService.fetchShowtimes(
+            theaterName: theater.name,
+            address: theater.address,
+            serpAPIKey: serpAPIKey
+        )
+    }
+
