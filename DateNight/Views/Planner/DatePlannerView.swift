@@ -53,3 +53,32 @@ struct DatePlannerView: View {
     @State private var leg1Route: MKRoute?
     @State private var leg2Route: MKRoute?
 
+    @State private var isSpinningDinner = false
+    @State private var skippedSpinIds: Set<String> = []
+
+    @State private var liveShowings: [MovieShowing] = []
+    @State private var isLoadingShowtimes = false
+    @State private var liveBrowserURL: URL?
+
+    // Tap-to-edit sheets
+    @State private var showEventPicker = false
+    @State private var showDinnerPicker = false
+    @State private var showMapSheet = false
+    @State private var showSavedPlansSheet = false
+    @State private var showTimeEditorSheet = false
+    @State private var calendarAlertMessage: String?
+    @State private var showSavedConfirmation = false
+
+    private let searchService = MapSearchService()
+    private let showtimeService = AMCShowtimeService()
+    private let calendarService = CalendarService()
+    private let quickShowtimeSlots = ["5:15 PM", "6:00 PM", "6:45 PM", "7:15 PM", "7:45 PM", "8:30 PM"]
+
+    private var accentColor: Color {
+        nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.rose
+    }
+
+    private var eventDisplayName: String {
+        if nightMode == .amcMovie && !selectedMovieTitle.isEmpty {
+            return "\(selectedMovieTitle) @ \(selectedEvent?.name ?? "AMC")"
+        }
