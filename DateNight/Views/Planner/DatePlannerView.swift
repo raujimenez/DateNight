@@ -140,3 +140,28 @@ struct DatePlannerView: View {
                         // 5. Crisp Two-Button Action Row
                         primaryActionRow
                     }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 28)
+                }
+            }
+            .navigationTitle("Tonight")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showSavedPlansSheet = true } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: savedPlans.isEmpty ? "bookmark" : "bookmark.fill")
+                            if !savedPlans.isEmpty {
+                                Text("\(savedPlans.count)")
+                                    .font(.caption.weight(.semibold))
+                            }
+                        }
+                        .foregroundStyle(accentColor)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack(spacing: 14) {
+                        ShareLink(item: shareSummary) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
