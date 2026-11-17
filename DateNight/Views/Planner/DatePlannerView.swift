@@ -82,3 +82,30 @@ struct DatePlannerView: View {
         if nightMode == .amcMovie && !selectedMovieTitle.isEmpty {
             return "\(selectedMovieTitle) @ \(selectedEvent?.name ?? "AMC")"
         }
+        return selectedEvent?.name ?? (nightMode == .amcMovie ? "AMC Movie" : "Event")
+    }
+
+    private var computedTimeline: ComputedTimeline {
+        TimelineEngine.compute(
+            TimelineInput(
+                order: order,
+                anchor: anchor,
+                anchorTime: anchorTime,
+                dinnerDurationMinutes: dinnerDuration,
+                eventDurationMinutes: eventDuration,
+                bufferMinutes: bufferMinutes,
+                driveToFirstStopMinutes: driveToFirstMinutes,
+                driveBetweenStopsMinutes: driveBetweenMinutes,
+                dinnerName: selectedDinner?.name ?? "Dinner",
+                eventName: eventDisplayName
+            )
+        )
+    }
+
+    private var orderedStops: (first: PlaceCandidate?, second: PlaceCandidate?) {
+        switch order {
+        case .dinnerThenEvent: return (selectedDinner, selectedEvent)
+        case .eventThenDinner: return (selectedEvent, selectedDinner)
+        }
+    }
+
