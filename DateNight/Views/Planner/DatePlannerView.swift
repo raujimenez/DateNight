@@ -29,3 +29,27 @@ struct DatePlannerView: View {
     @Query private var favoriteTheaters: [FavoriteTheater]
     @Query(sort: \DatePlan.scheduledDate, order: .reverse) private var savedPlans: [DatePlan]
 
+    @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
+    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
+    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+
+    @State private var nightMode: NightMode = .dateNight
+    @State private var order: DateOrder = .dinnerThenEvent
+    @State private var anchor: ScheduleAnchor = .eventStart
+    @State private var anchorTime: Date = Calendar.current.date(bySettingHour: 19, minute: 30, second: 0, of: Date()) ?? Date()
+    @State private var dinnerDuration: Int = 75
+    @State private var eventDuration: Int = 120
+    @State private var bufferMinutes: Int = 15
+    @State private var proximityMode: DiningProximityMode = .alongTheWay
+    @State private var maxMiles: Double = 4.0
+
+    @State private var selectedEvent: PlaceCandidate?
+    @State private var selectedDinner: PlaceCandidate?
+    @State private var selectedMovieTitle: String = ""
+    @State private var selectedShowtimeLabel: String = ""
+
+    @State private var driveToFirstMinutes: Int = 15
+    @State private var driveBetweenMinutes: Int = 10
+    @State private var leg1Route: MKRoute?
+    @State private var leg2Route: MKRoute?
+
