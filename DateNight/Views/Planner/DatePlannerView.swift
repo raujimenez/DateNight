@@ -109,3 +109,34 @@ struct DatePlannerView: View {
         }
     }
 
+    private var shareSummary: String {
+        let header = "\(nightMode.rawValue) (\(order.rawValue))"
+        let lines = computedTimeline.steps.map { step in
+            let t = step.startTime.formatted(date: .omitted, time: .shortened)
+            return "• \(t) — \(step.title) (\(step.subtitle))"
+        }
+        return ([header] + lines).joined(separator: "\n")
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DateNightBackdrop(accent: accentColor)
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        // 1. Clean Mode Pill Switcher
+                        modePillRow
+
+                        // 2. Editorial Tap-to-Edit Time Header (No gradient, clean & eye-catching!)
+                        editorialTimeHeader
+
+                        // 3. Connected 2-Stop Itinerary Card (Tap any row to edit!)
+                        stopsCard
+
+                        // 4. Clean Tap-to-Edit Timeline
+                        timelineSection
+
+                        // 5. Crisp Two-Button Action Row
+                        primaryActionRow
+                    }
