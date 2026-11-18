@@ -195,3 +195,31 @@ struct DatePlannerView: View {
                         if let fav = favoriteTheaters.first, selectedEvent?.category != "AMC" {
                             selectFavoriteAMC(fav)
                         }
+                    } else {
+                        dinnerDuration = 75
+                        eventDuration = 120
+                    }
+                }
+            }
+            .onChange(of: order) { _, _ in
+                Task { await recalculateRoutes() }
+            }
+            .sheet(isPresented: $showTimeEditorSheet) {
+                timeEditorSheet
+                    .presentationDetents([.medium])
+            }
+            .sheet(isPresented: $showEventPicker) {
+                PlacePickerSheet(
+                    mode: nightMode == .amcMovie ? .amcTheaterFinder : .eventFinder,
+                    eventCoordinate: nil,
+                    proximityMode: proximityMode,
+                    maxMiles: maxMiles,
+                    reviews: reviews
+                ) { picked in
+                    selectedEvent = picked
+                    selectedMovieTitle = ""
+                    Task {
+                        await recalculateRoutes()
+                        if nightMode == .amcMovie {
+                            await loadLiveShowtimes()
+                        }
