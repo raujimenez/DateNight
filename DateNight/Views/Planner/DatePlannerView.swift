@@ -165,3 +165,33 @@ struct DatePlannerView: View {
                         ShareLink(item: shareSummary) {
                             Image(systemName: "square.and.arrow.up")
                         }
+                        Menu {
+                            Button { saveDatePlan() } label: {
+                                Label("Save Date Plan", systemImage: "bookmark")
+                            }
+                            Button { Task { await exportToCalendar() } } label: {
+                                Label("Add to Apple Calendar", systemImage: "calendar.badge.plus")
+                            }
+                            Divider()
+                            let current = AppearanceMode(rawValue: appearanceModeRaw) ?? .system
+                            Button {
+                                appearanceModeRaw = current.next.rawValue
+                            } label: {
+                                Label("Appearance: \(current.rawValue)", systemImage: current.icon)
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                        }
+                    }
+                    .foregroundStyle(accentColor)
+                }
+            }
+            .onChange(of: nightMode) { _, newMode in
+                withAnimation(.snappy) {
+                    if newMode == .amcMovie {
+                        dinnerDuration = 50
+                        eventDuration = 135
+                        anchor = .eventStart
+                        if let fav = favoriteTheaters.first, selectedEvent?.category != "AMC" {
+                            selectFavoriteAMC(fav)
+                        }
