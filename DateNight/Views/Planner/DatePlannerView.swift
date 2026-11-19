@@ -223,3 +223,32 @@ struct DatePlannerView: View {
                         if nightMode == .amcMovie {
                             await loadLiveShowtimes()
                         }
+                    }
+                }
+            }
+            .sheet(isPresented: $showDinnerPicker) {
+                PlacePickerSheet(
+                    mode: .diningRandomizer,
+                    eventCoordinate: selectedEvent?.geoCoordinate,
+                    eventName: selectedEvent?.name,
+                    proximityMode: proximityMode,
+                    maxMiles: maxMiles,
+                    reviews: reviews
+                ) { picked in
+                    selectedDinner = picked
+                    Task { await recalculateRoutes() }
+                }
+            }
+            .sheet(isPresented: $showMapSheet) {
+                RouteMapView(
+                    origin: locationManager.currentLocation ?? MapSearchService.defaultCoordinate,
+                    dinner: selectedDinner,
+                    event: selectedEvent,
+                    order: order,
+                    leg1Route: leg1Route,
+                    leg2Route: leg2Route,
+                    onUpdateDinnerPin: { newCoord in
+                        if let current = selectedDinner {
+                            selectedDinner = current.withCustomParkingPin(newCoord)
+                            Task { await recalculateRoutes() }
+                        }
