@@ -252,3 +252,31 @@ struct DatePlannerView: View {
                             selectedDinner = current.withCustomParkingPin(newCoord)
                             Task { await recalculateRoutes() }
                         }
+                    },
+                    onUpdateEventPin: { newCoord in
+                        if let current = selectedEvent {
+                            selectedEvent = current.withCustomParkingPin(newCoord)
+                            Task { await recalculateRoutes() }
+                        }
+                    }
+                )
+            }
+            .sheet(isPresented: $showSavedPlansSheet) {
+                SavedDatePlansSheet(
+                    plans: savedPlans,
+                    onLoad: { plan in
+                        loadSavedPlan(plan)
+                        showSavedPlansSheet = false
+                    },
+                    onDelete: { plan in
+                        modelContext.delete(plan)
+                    }
+                )
+            }
+            .sheet(isPresented: Binding(
+                get: { liveBrowserURL != nil },
+                set: { if !$0 { liveBrowserURL = nil } }
+            )) {
+                if let url = liveBrowserURL {
+                    PlannerSafariSheet(url: url).ignoresSafeArea()
+                }
