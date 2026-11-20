@@ -313,3 +313,30 @@ struct DatePlannerView: View {
                         Text(m.rawValue)
                             .font(.subheadline.weight(.semibold))
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(isSelected ? pillColor : DateNightTheme.surface(scheme), in: Capsule())
+                    .foregroundStyle(isSelected ? .white : .primary)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(isSelected ? .clear : DateNightTheme.border(scheme), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: - 2. Editorial Tap-to-Edit Header (Solid, Warm, Eye-Catching)
+
+    private var editorialTimeHeader: some View {
+        Button {
+            showTimeEditorSheet = true
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center) {
+                    Text("LEAVE BY")
+                        .font(.caption.weight(.bold))
+                        .tracking(1.1)
+                        .foregroundStyle(accentColor)
+
