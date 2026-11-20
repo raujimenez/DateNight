@@ -280,3 +280,36 @@ struct DatePlannerView: View {
                 if let url = liveBrowserURL {
                     PlannerSafariSheet(url: url).ignoresSafeArea()
                 }
+            }
+            .alert("Calendar", isPresented: Binding(
+                get: { calendarAlertMessage != nil },
+                set: { if !$0 { calendarAlertMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(calendarAlertMessage ?? "")
+            }
+            .alert("Date Saved", isPresented: $showSavedConfirmation) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Saved to your bookmarks at the top-left.")
+            }
+        }
+    }
+
+    // MARK: - 1. Clean Mode Pill Switcher
+
+    private var modePillRow: some View {
+        HStack(spacing: 8) {
+            ForEach(NightMode.allCases) { m in
+                let isSelected = nightMode == m
+                let pillColor = m == .amcMovie ? DateNightTheme.crimson : DateNightTheme.rose
+                Button {
+                    withAnimation(.snappy) { nightMode = m }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: m == .amcMovie ? "film" : "sparkles")
+                            .font(.caption.weight(.semibold))
+                        Text(m.rawValue)
+                            .font(.subheadline.weight(.semibold))
+                    }
