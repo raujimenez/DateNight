@@ -360,3 +360,39 @@ struct DatePlannerView: View {
                     .foregroundStyle(.primary)
                     .monospacedDigit()
 
+                HStack(spacing: 8) {
+                    Label("\(driveToFirstMinutes + driveBetweenMinutes) min drive", systemImage: "car.fill")
+                        .foregroundStyle(DateNightTheme.indigo)
+                    Text("·").foregroundStyle(.tertiary)
+                    Text("Ends \(computedTimeline.finishAt.formatted(date: .omitted, time: .shortened))")
+                        .foregroundStyle(.secondary)
+                    if let dinner = selectedDinner {
+                        Text("·").foregroundStyle(.tertiary)
+                        Text(dinner.estimatedCostForTwo)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(DateNightTheme.sage)
+                    }
+                }
+                .font(.caption.weight(.medium))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - 3. Connected 2-Stop Itinerary Card (Tap Anything to Edit)
+
+    private var stopsCard: some View {
+        GlassCard {
+            VStack(alignment: .leading, spacing: 14) {
+                // Header with 1-tap Order Flip
+                HStack {
+                    Text("Your Evening")
+                        .font(.subheadline.weight(.bold))
+                    Spacer()
+                    Button {
+                        withAnimation(.snappy) {
+                            order = (order == .dinnerThenEvent) ? .eventThenDinner : .dinnerThenEvent
+                        }
