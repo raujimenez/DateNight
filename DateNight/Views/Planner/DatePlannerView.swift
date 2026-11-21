@@ -411,3 +411,37 @@ struct DatePlannerView: View {
                     .buttonStyle(.plain)
                 }
 
+                // Event / AMC Stop Row
+                VStack(alignment: .leading, spacing: 10) {
+                    Button { showEventPicker = true } label: {
+                        HStack(spacing: 14) {
+                            IconMedallion(
+                                systemName: nightMode == .amcMovie ? "film.fill" : "sparkles",
+                                colors: [nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo]
+                            )
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(nightMode == .amcMovie ? "AMC THEATER" : "ACTIVITY")
+                                    .font(.caption2.weight(.bold))
+                                    .tracking(0.6)
+                                    .foregroundStyle(.secondary)
+                                Text(selectedEvent?.name ?? (nightMode == .amcMovie ? "Tap to pick AMC" : "Tap to choose event"))
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                if let event = selectedEvent {
+                                    Text(event.address)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
