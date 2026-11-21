@@ -340,3 +340,23 @@ struct DatePlannerView: View {
                         .tracking(1.1)
                         .foregroundStyle(accentColor)
 
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        Text(anchorTime.formatted(date: .abbreviated, time: .shortened))
+                        Image(systemName: "pencil")
+                            .font(.caption2)
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(DateNightTheme.surface(scheme), in: Capsule())
+                    .overlay(Capsule().strokeBorder(DateNightTheme.border(scheme), lineWidth: 1))
+                }
+
+                Text(computedTimeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
+                    .font(.system(size: 46, weight: .bold, design: .serif))
+                    .foregroundStyle(.primary)
+                    .monospacedDigit()
+
