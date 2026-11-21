@@ -396,3 +396,18 @@ struct DatePlannerView: View {
                         withAnimation(.snappy) {
                             order = (order == .dinnerThenEvent) ? .eventThenDinner : .dinnerThenEvent
                         }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(order.rawValue)
+                            Image(systemName: "arrow.up.arrow.down")
+                                .font(.caption2.bold())
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(accentColor)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(accentColor.opacity(0.11), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+
