@@ -445,3 +445,28 @@ struct DatePlannerView: View {
                     }
                     .buttonStyle(.plain)
 
+                    // AMC Favorites & Showtimes inline when AMC Movie mode is active
+                    if nightMode == .amcMovie {
+                        if !favoriteTheaters.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(favoriteTheaters) { fav in
+                                        Button { selectFavoriteAMC(fav) } label: {
+                                            Label(fav.name, systemImage: "star.fill")
+                                                .font(.caption2.weight(.semibold))
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .background(DateNightTheme.crimson.opacity(0.11), in: Capsule())
+                                                .foregroundStyle(DateNightTheme.crimson)
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                        }
+
+                        if isLoadingShowtimes {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.mini)
+                                Text("Loading showtimes...").font(.caption).foregroundStyle(.secondary)
+                            }
