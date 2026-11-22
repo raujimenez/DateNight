@@ -505,3 +505,30 @@ struct DatePlannerView: View {
                                             .background(picked ? DateNightTheme.crimson : DateNightTheme.canvas(scheme), in: Capsule())
                                             .foregroundStyle(picked ? .white : .primary)
                                     }
+                                }
+                            }
+                        }
+
+                        HStack(spacing: 14) {
+                            Button("Open AMC App") { openAMCApp() }
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DateNightTheme.crimson)
+                            if let theater = selectedEvent {
+                                Button("Live Times") {
+                                    let q = "\(theater.name) showtimes today".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "AMC+showtimes"
+                                    liveBrowserURL = URL(string: "https://www.google.com/search?q=\(q)")
+                                }
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(DateNightTheme.indigo)
+
+                                if !favoriteTheaters.contains(where: { $0.name == theater.name }) {
+                                    Button("Favorite AMC") {
+                                        modelContext.insert(
+                                            FavoriteTheater(
+                                                name: theater.name,
+                                                address: theater.address,
+                                                latitude: theater.latitude,
+                                                longitude: theater.longitude
+                                            )
+                                        )
+                                    }
