@@ -559,3 +559,30 @@ struct DatePlannerView: View {
                                     IconMedallion(systemName: "fork.knife", colors: [DateNightTheme.ochre])
                                 }
 
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("DINNER")
+                                        .font(.caption2.weight(.bold))
+                                        .tracking(0.6)
+                                        .foregroundStyle(.secondary)
+                                    Text(selectedDinner?.name ?? "Tap to pick or spin")
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    if let dinner = selectedDinner {
+                                        Text("\(dinner.estimatedCostForTwo) · \(dinner.address)")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    } else {
+                                        Text("Skips chains & spots she disliked")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
