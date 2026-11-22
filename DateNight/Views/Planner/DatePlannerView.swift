@@ -470,3 +470,38 @@ struct DatePlannerView: View {
                                 ProgressView().controlSize(.mini)
                                 Text("Loading showtimes...").font(.caption).foregroundStyle(.secondary)
                             }
+                        } else if !liveShowings.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(liveShowings.prefix(8)) { showing in
+                                        VStack(alignment: .leading, spacing: 5) {
+                                            Text(showing.title).font(.caption.weight(.semibold)).lineLimit(1)
+                                            HStack(spacing: 4) {
+                                                ForEach(showing.times.prefix(3), id: \.self) { t in
+                                                    let picked = selectedMovieTitle == showing.title && selectedShowtimeLabel == t
+                                                    Button(t) { selectShowtime(movie: showing.title, label: t) }
+                                                        .font(.caption2.weight(.semibold).monospacedDigit())
+                                                        .padding(.horizontal, 8)
+                                                        .padding(.vertical, 4)
+                                                        .background(picked ? DateNightTheme.crimson : DateNightTheme.canvas(scheme), in: Capsule())
+                                                        .foregroundStyle(picked ? .white : .primary)
+                                                }
+                                            }
+                                        }
+                                        .padding(9)
+                                        .background(DateNightTheme.canvas(scheme), in: RoundedRectangle(cornerRadius: 12))
+                                    }
+                                }
+                            }
+                        } else {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 6) {
+                                    ForEach(quickShowtimeSlots, id: \.self) { slot in
+                                        let picked = selectedShowtimeLabel == slot
+                                        Button(slot) { selectShowtime(movie: selectedEvent?.name ?? "AMC Movie", label: slot) }
+                                            .font(.caption2.weight(.semibold).monospacedDigit())
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 6)
+                                            .background(picked ? DateNightTheme.crimson : DateNightTheme.canvas(scheme), in: Capsule())
+                                            .foregroundStyle(picked ? .white : .primary)
+                                    }
