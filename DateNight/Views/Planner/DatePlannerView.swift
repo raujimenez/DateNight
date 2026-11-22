@@ -532,3 +532,30 @@ struct DatePlannerView: View {
                                             )
                                         )
                                     }
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                }
+                            }
+                            Spacer()
+                            if let walletURL = URL(string: "shoebox://") {
+                                Link("Wallet", destination: walletURL)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                    }
+                }
+
+                Divider()
+
+                // Dinner Stop Row with Inline Spin & Clean Proximity Toggle
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 14) {
+                        Button { showDinnerPicker = true } label: {
+                            HStack(spacing: 14) {
+                                if let dinner = selectedDinner {
+                                    PlaceThumbnailView(place: dinner, size: CGSize(width: 44, height: 44), cornerRadius: 11)
+                                } else {
+                                    IconMedallion(systemName: "fork.knife", colors: [DateNightTheme.ochre])
+                                }
+
