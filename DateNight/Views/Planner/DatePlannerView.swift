@@ -622,3 +622,27 @@ struct DatePlannerView: View {
                                     .background(selected ? DateNightTheme.sage.opacity(0.16) : Color.clear, in: Capsule())
                                     .foregroundStyle(selected ? DateNightTheme.sage : .secondary)
                             }
+                            .buttonStyle(.plain)
+                        }
+                        Spacer()
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - 4. Clean Tap-to-Edit Timeline
+
+    private var timelineSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Schedule")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Edit timing") {
+                    showTimeEditorSheet = true
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(accentColor)
+            }
