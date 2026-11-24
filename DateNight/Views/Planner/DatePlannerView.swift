@@ -586,3 +586,39 @@ struct DatePlannerView: View {
                         }
                         .buttonStyle(.plain)
 
+                        Button {
+                            Task { await quickSpinDinner() }
+                        } label: {
+                            HStack(spacing: 4) {
+                                if isSpinningDinner {
+                                    ProgressView().controlSize(.mini).tint(.white)
+                                } else {
+                                    Image(systemName: "dice.fill")
+                                        .font(.caption)
+                                }
+                                Text("Spin")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(DateNightTheme.ochre, in: Capsule())
+                            .foregroundStyle(.white)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isSpinningDinner)
+                    }
+
+                    // Subtle inline Near Event / Along the Way pill toggle
+                    HStack(spacing: 6) {
+                        ForEach(DiningProximityMode.allCases) { mode in
+                            let selected = proximityMode == mode
+                            Button {
+                                withAnimation(.snappy) { proximityMode = mode }
+                            } label: {
+                                Text(mode.rawValue)
+                                    .font(.caption2.weight(.semibold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(selected ? DateNightTheme.sage.opacity(0.16) : Color.clear, in: Capsule())
+                                    .foregroundStyle(selected ? DateNightTheme.sage : .secondary)
+                            }
