@@ -646,3 +646,34 @@ struct DatePlannerView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(accentColor)
             }
+            .padding(.horizontal, 4)
+
+            Button { showTimeEditorSheet = true } label: {
+                GlassCard {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let warning = computedTimeline.warning {
+                            Label(warning, systemImage: "exclamationmark.triangle.fill")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(DateNightTheme.ochre)
+                                .padding(.bottom, 12)
+                        }
+
+                        ForEach(Array(computedTimeline.steps.enumerated()), id: \.element.id) { index, step in
+                            HStack(alignment: .top, spacing: 12) {
+                                Text(step.startTime.formatted(date: .omitted, time: .shortened))
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 64, alignment: .leading)
+                                    .padding(.top, 2)
+
+                                VStack(spacing: 0) {
+                                    Circle()
+                                        .fill(colorForStep(step.kind))
+                                        .frame(width: 8, height: 8)
+                                        .padding(.top, 5)
+                                    if index < computedTimeline.steps.count - 1 {
+                                        Rectangle()
+                                            .fill(DateNightTheme.border(scheme))
+                                            .frame(width: 1.5)
+                                            .frame(minHeight: 26)
+                                    }
