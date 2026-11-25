@@ -677,3 +677,27 @@ struct DatePlannerView: View {
                                             .frame(width: 1.5)
                                             .frame(minHeight: 26)
                                     }
+                                }
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(step.title)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(step.subtitle)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.bottom, index < computedTimeline.steps.count - 1 ? 12 : 0)
+
+                                Spacer()
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
