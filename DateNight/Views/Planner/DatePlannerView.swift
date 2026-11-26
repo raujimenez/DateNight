@@ -701,3 +701,29 @@ struct DatePlannerView: View {
         }
     }
 
+    // MARK: - 5. Clean Primary Actions (No Gradient, Solid Colors)
+
+    private var primaryActionRow: some View {
+        HStack(spacing: 10) {
+            Menu {
+                Button {
+                    PlaceCandidate.openMultiStopInAppleMaps(first: orderedStops.first, second: orderedStops.second)
+                } label: {
+                    Label("Apple Maps (Both Stops)", systemImage: "car.fill")
+                }
+                Button {
+                    PlaceCandidate.openMultiStopInGoogleMaps(first: orderedStops.first, second: orderedStops.second)
+                } label: {
+                    Label("Google Maps (Both Stops)", systemImage: "map.fill")
+                }
+            } label: {
+                Label("Go · 2 Stops", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(accentColor, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            }
+            .disabled(selectedDinner == nil && selectedEvent == nil)
+            .opacity((selectedDinner == nil && selectedEvent == nil) ? 0.45 : 1)
+
