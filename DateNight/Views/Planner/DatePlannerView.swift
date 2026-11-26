@@ -727,3 +727,34 @@ struct DatePlannerView: View {
             .disabled(selectedDinner == nil && selectedEvent == nil)
             .opacity((selectedDinner == nil && selectedEvent == nil) ? 0.45 : 1)
 
+            Button { showMapSheet = true } label: {
+                Label("Parking", systemImage: "binoculars.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DateNightTheme.indigo)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 15)
+                    .background(DateNightTheme.surface(scheme), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
+                            .strokeBorder(DateNightTheme.border(scheme), lineWidth: 1)
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(selectedDinner == nil && selectedEvent == nil)
+            .opacity((selectedDinner == nil && selectedEvent == nil) ? 0.45 : 1)
+        }
+    }
+
+    // MARK: - Clean Tap-to-Edit Timing Sheet
+
+    private var timeEditorSheet: some View {
+        NavigationStack {
+            Form {
+                Section("Anchor Time") {
+                    Picker("Anchor On", selection: $anchor) {
+                        ForEach(ScheduleAnchor.allCases) { item in
+                            Text(item.rawValue).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
