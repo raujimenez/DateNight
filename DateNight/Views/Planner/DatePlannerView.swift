@@ -758,3 +758,29 @@ struct DatePlannerView: View {
                     }
                     .pickerStyle(.segmented)
 
+                    DatePicker(
+                        anchor == .eventStart ? "Event / Showtime" : "Leave Home",
+                        selection: $anchorTime,
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                }
+
+                Section("Durations & Cushion") {
+                    Stepper("Dinner: \(dinnerDuration) min", value: $dinnerDuration, in: 30...150, step: 15)
+                    Stepper("Parking buffer: \(bufferMinutes) min", value: $bufferMinutes, in: 0...45, step: 5)
+                    Stepper("Event length: \(eventDuration) min", value: $eventDuration, in: 45...240, step: 15)
+                }
+            }
+            .navigationTitle("Edit Timing")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showTimeEditorSheet = false }
+                        .tint(accentColor)
+                }
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
