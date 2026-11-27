@@ -784,3 +784,40 @@ struct DatePlannerView: View {
 
     // MARK: - Helpers
 
+    private func colorForStep(_ kind: TimelineStepKind) -> Color {
+        switch kind {
+        case .depart: return DateNightTheme.sage
+        case .dinner: return DateNightTheme.ochre
+        case .drive, .buffer: return accentColor
+        case .event: return nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo
+        }
+    }
+
+    private func quickSpinDinner() async {
+        isSpinningDinner = true
+        defer { isSpinningDinner = false }
+
+        let center = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let originGeo = locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
+        let eventGeo = selectedEvent?.geoCoordinate ?? originGeo
+
+        if let spots = try? await searchService.searchDining(
+            query: "restaurant",
+            origin: originGeo,
+            event: eventGeo,
+            mode: proximityMode,
+            maxMiles: maxMiles,
+            googlePlacesAPIKey: googlePlacesAPIKey
+        ), !spots.isEmpty {
+            let candidates = spots.map { place -> RandomizerCandidate in
+                let rev = reviews.first { $0.placeId == place.id || $0.placeName.caseInsensitiveCompare(place.name) == .orderedSame }
+                return RandomizerCandidate(
+                    id: place.id,
+                    name: place.name,
+                    category: place.category,
+                    isChain: place.isChain,
+                    previouslyVisited: rev != nil,
+                    yourSentiment: rev?.yourSentiment,
+                    partnerSentiment: rev?.partnerSentiment
+                )
+            }
