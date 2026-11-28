@@ -836,3 +836,37 @@ struct DatePlannerView: View {
         }
     }
 
+    private func selectFavoriteAMC(_ fav: FavoriteTheater) {
+        selectedEvent = PlaceCandidate(
+            id: fav.id.uuidString,
+            name: fav.name,
+            category: "AMC",
+            address: fav.address,
+            latitude: fav.latitude,
+            longitude: fav.longitude,
+            phoneNumber: nil,
+            url: nil,
+            distanceMiles: nil,
+            detourMiles: nil,
+            isChain: false
+        )
+        Task {
+            await recalculateRoutes()
+            await loadLiveShowtimes()
+        }
+    }
+
+    private func selectShowtime(movie: String, label: String) {
+        selectedMovieTitle = movie
+        selectedShowtimeLabel = label
+        if let parsed = AMCShowtimeService.parseShowtime(label, on: anchorTime) {
+            anchorTime = parsed
+        }
+    }
+
+    private func loadLiveShowtimes() async {
+        guard let theater = selectedEvent else { return }
+        guard !serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            liveShowings = []
+            return
+        }
