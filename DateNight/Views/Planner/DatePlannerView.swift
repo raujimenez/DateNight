@@ -896,3 +896,26 @@ struct DatePlannerView: View {
             leg1Route = res1.route
             driveToFirstMinutes = res1.minutes
 
+            if let second = orderedStops.second?.coordinate {
+                let res2 = await searchService.drivingRoute(from: first, to: second)
+                leg2Route = res2.route
+                driveBetweenMinutes = res2.minutes
+            }
+        }
+    }
+
+    private func exportToCalendar() async {
+        let title = "\(selectedDinner?.name ?? "Dinner") + \(eventDisplayName)"
+        let location = selectedEvent?.address ?? selectedDinner?.address ?? ""
+        do {
+            try await calendarService.addDateToCalendar(
+                title: title,
+                timeline: computedTimeline,
+                location: location
+            )
+            calendarAlertMessage = "Added to Apple Calendar!"
+        } catch {
+            calendarAlertMessage = error.localizedDescription
+        }
+    }
+
