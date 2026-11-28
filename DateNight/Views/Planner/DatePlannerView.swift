@@ -821,3 +821,18 @@ struct DatePlannerView: View {
                     partnerSentiment: rev?.partnerSentiment
                 )
             }
+            var rng = SystemRandomNumberGenerator()
+            let pick = RandomizerEngine.pickRandom(
+                from: candidates,
+                options: RandomizerOptions(newSpotsOnly: true, localOnly: true, excludeIds: skippedSpinIds),
+                using: &rng
+            ) ?? candidates.first
+
+            if let pick, let match = spots.first(where: { $0.id == pick.id }) {
+                skippedSpinIds.insert(match.id)
+                withAnimation(.snappy) { selectedDinner = match }
+                await recalculateRoutes()
+            }
+        }
+    }
+
