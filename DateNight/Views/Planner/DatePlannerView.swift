@@ -919,3 +919,41 @@ struct DatePlannerView: View {
         }
     }
 
+    private func saveDatePlan() {
+        let plan = DatePlan(
+            title: "\(selectedDinner?.name ?? "Dinner") & \(eventDisplayName)",
+            scheduledDate: anchorTime,
+            order: order,
+            anchor: anchor,
+            isMovieDate: nightMode == .amcMovie,
+            dinnerName: selectedDinner?.name ?? "",
+            dinnerAddress: selectedDinner?.address ?? "",
+            dinnerLatitude: selectedDinner?.latitude ?? 0,
+            dinnerLongitude: selectedDinner?.longitude ?? 0,
+            dinnerDurationMinutes: dinnerDuration,
+            eventName: selectedEvent?.name ?? "",
+            eventAddress: selectedEvent?.address ?? "",
+            eventLatitude: selectedEvent?.latitude ?? 0,
+            eventLongitude: selectedEvent?.longitude ?? 0,
+            eventDurationMinutes: eventDuration,
+            movieTitle: selectedMovieTitle,
+            bufferMinutes: bufferMinutes,
+            driveToFirstMinutes: driveToFirstMinutes,
+            driveBetweenMinutes: driveBetweenMinutes
+        )
+        modelContext.insert(plan)
+        showSavedConfirmation = true
+    }
+
+    private func loadSavedPlan(_ plan: DatePlan) {
+        nightMode = plan.isMovieDate ? .amcMovie : .dateNight
+        order = plan.order
+        anchor = plan.anchor
+        anchorTime = plan.scheduledDate
+        dinnerDuration = plan.dinnerDurationMinutes
+        eventDuration = plan.eventDurationMinutes
+        bufferMinutes = plan.bufferMinutes
+        driveToFirstMinutes = plan.driveToFirstMinutes
+        driveBetweenMinutes = plan.driveBetweenMinutes
+        selectedMovieTitle = plan.movieTitle
+
