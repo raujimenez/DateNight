@@ -870,3 +870,29 @@ struct DatePlannerView: View {
             liveShowings = []
             return
         }
+        isLoadingShowtimes = true
+        defer { isLoadingShowtimes = false }
+        liveShowings = await showtimeService.fetchShowtimes(
+            theaterName: theater.name,
+            address: theater.address,
+            serpAPIKey: serpAPIKey
+        )
+    }
+
+    private func openAMCApp() {
+        let appScheme = URL(string: "amctheatres://")!
+        let webFallback = URL(string: "https://www.amctheatres.com/movies")!
+        if UIApplication.shared.canOpenURL(appScheme) {
+            UIApplication.shared.open(appScheme)
+        } else {
+            UIApplication.shared.open(webFallback)
+        }
+    }
+
+    private func recalculateRoutes() async {
+        let origin = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        if let first = orderedStops.first?.coordinate {
+            let res1 = await searchService.drivingRoute(from: origin, to: first)
+            leg1Route = res1.route
+            driveToFirstMinutes = res1.minutes
+
