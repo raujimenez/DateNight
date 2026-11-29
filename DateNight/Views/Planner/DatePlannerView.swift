@@ -1003,3 +1003,34 @@ struct SavedDatePlansSheet: View {
             ZStack {
                 DateNightBackdrop()
 
+                if plans.isEmpty {
+                    ContentUnavailableView(
+                        "No Saved Dates",
+                        systemImage: "bookmark",
+                        description: Text("Save a date from the ••• menu and it'll appear here.")
+                    )
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 12) {
+                            ForEach(plans) { plan in
+                                Button { onLoad(plan) } label: {
+                                    GlassCard {
+                                        VStack(alignment: .leading, spacing: 6) {
+                                            HStack {
+                                                Text(plan.scheduledDate.formatted(date: .abbreviated, time: .shortened))
+                                                    .font(.caption.weight(.semibold))
+                                                    .foregroundStyle(DateNightTheme.rose)
+                                                Spacer()
+                                                Text(plan.order.rawValue)
+                                                    .font(.caption2.weight(.medium))
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            Text(plan.title)
+                                                .font(.headline.weight(.semibold))
+                                                .foregroundStyle(.primary)
+                                            if !plan.dinnerAddress.isEmpty {
+                                                Text(plan.dinnerAddress)
+                                                    .font(.caption)
+                                                    .foregroundStyle(.secondary)
+                                                    .lineLimit(1)
+                                            }
