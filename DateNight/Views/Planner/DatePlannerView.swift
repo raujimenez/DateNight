@@ -957,3 +957,33 @@ struct DatePlannerView: View {
         driveBetweenMinutes = plan.driveBetweenMinutes
         selectedMovieTitle = plan.movieTitle
 
+        if !plan.dinnerName.isEmpty {
+            selectedDinner = PlaceCandidate(
+                id: "saved-dinner-\(plan.id.uuidString)",
+                name: plan.dinnerName,
+                category: "Restaurant",
+                address: plan.dinnerAddress,
+                latitude: plan.dinnerLatitude,
+                longitude: plan.dinnerLongitude,
+                phoneNumber: nil,
+                url: nil,
+                distanceMiles: nil,
+                detourMiles: nil,
+                isChain: false
+            )
+        }
+        if !plan.eventName.isEmpty {
+            selectedEvent = PlaceCandidate(
+                id: "saved-event-\(plan.id.uuidString)",
+                name: plan.eventName,
+                category: plan.isMovieDate ? "AMC" : "Event",
+                address: plan.eventAddress,
+                latitude: plan.eventLatitude,
+                longitude: plan.eventLongitude,
+                phoneNumber: nil,
+                url: nil,
+                distanceMiles: nil,
+                detourMiles: nil,
+                isChain: false
+            )
+        }
