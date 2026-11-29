@@ -1034,3 +1034,36 @@ struct SavedDatePlansSheet: View {
                                                     .foregroundStyle(.secondary)
                                                     .lineLimit(1)
                                             }
+                                            HStack {
+                                                Text("Tap to load")
+                                                    .font(.caption2.weight(.semibold))
+                                                    .foregroundStyle(DateNightTheme.indigo)
+                                                Spacer()
+                                                Button(role: .destructive) {
+                                                    onDelete(plan)
+                                                } label: {
+                                                    Image(systemName: "trash")
+                                                        .font(.caption)
+                                                }
+                                            }
+                                            .padding(.top, 2)
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(18)
+                    }
+                }
+            }
+            .navigationTitle("Saved Dates")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
