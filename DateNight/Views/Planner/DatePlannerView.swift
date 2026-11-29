@@ -987,3 +987,19 @@ struct DatePlannerView: View {
                 isChain: false
             )
         }
+        Task { await recalculateRoutes() }
+    }
+}
+
+struct SavedDatePlansSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let plans: [DatePlan]
+    let onLoad: (DatePlan) -> Void
+    let onDelete: (DatePlan) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DateNightBackdrop()
+
