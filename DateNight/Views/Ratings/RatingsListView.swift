@@ -29,3 +29,37 @@ struct RatingsListView: View {
             $0.partnerDish.localizedCaseInsensitiveContains(filterText) ||
             $0.cuisine.localizedCaseInsensitiveContains(filterText)
         }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DateNightBackdrop(accent: segment == .foodLog ? .orange : DateNightTheme.indigo)
+
+                VStack(spacing: 0) {
+                    Picker("Section", selection: $segment) {
+                        ForEach(FoodUsSegment.allCases) { item in
+                            Text(item.rawValue).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+
+                    if segment == .couple {
+                        CoupleProfileView()
+                    } else {
+                        foodLogContent
+                    }
+                }
+            }
+            .navigationTitle(segment == .foodLog ? "Food Log" : "Couple & Sync")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if segment == .foodLog {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            showAddSheet = true
+                        } label: {
+                            Label("Log Spot", systemImage: "plus.circle.fill")
+                        }
