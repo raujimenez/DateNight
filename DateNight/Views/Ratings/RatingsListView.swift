@@ -93,3 +93,31 @@ struct RatingsListView: View {
                         .padding(.horizontal, 22)
                         .padding(.vertical, 12)
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(DateNightTheme.rose)
+                Spacer()
+            }
+        } else {
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach(filteredReviews) { review in
+                        GlassCard {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack(alignment: .top) {
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(review.placeName)
+                                            .font(.headline.bold())
+                                        HStack(spacing: 6) {
+                                            if !review.cuisine.isEmpty {
+                                                Text(review.cuisine)
+                                                    .font(.caption2.weight(.semibold))
+                                                    .padding(.horizontal, 8)
+                                                    .padding(.vertical, 3)
+                                                    .background(Color.orange.opacity(0.16), in: Capsule())
+                                                    .foregroundStyle(.orange)
+                                            }
+                                            Text(review.visitedAt.formatted(date: .abbreviated, time: .omitted))
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
