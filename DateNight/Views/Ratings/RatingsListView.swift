@@ -63,3 +63,33 @@ struct RatingsListView: View {
                         } label: {
                             Label("Log Spot", systemImage: "plus.circle.fill")
                         }
+                    }
+                }
+            }
+            .sheet(isPresented: $showAddSheet) {
+                AddReviewSheet(yourName: yourName, partnerName: partnerName)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var foodLogContent: some View {
+        if filteredReviews.isEmpty {
+            VStack(spacing: 16) {
+                Spacer()
+                IconMedallion(systemName: "fork.knife", colors: [.orange, DateNightTheme.rose], size: 60)
+                Text("No Food Spots Logged Yet")
+                    .font(.title3.bold())
+                Text("Log what you both ordered and whether she loved it so Spin & Randomizer pick even better spots.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                Button {
+                    showAddSheet = true
+                } label: {
+                    Label("Log First Spot", systemImage: "plus")
+                        .font(.headline)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                }
