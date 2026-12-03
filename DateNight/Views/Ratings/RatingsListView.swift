@@ -121,3 +121,33 @@ struct RatingsListView: View {
                                                 .foregroundStyle(.secondary)
                                         }
                                     }
+                                    Spacer()
+                                    Button(role: .destructive) {
+                                        modelContext.delete(review)
+                                    } label: {
+                                        Image(systemName: "trash")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+
+                                HStack(spacing: 10) {
+                                    ratingCard(
+                                        name: yourName,
+                                        sentiment: review.yourSentiment,
+                                        stars: review.yourStars,
+                                        dish: review.yourDish,
+                                        tint: DateNightTheme.indigo
+                                    )
+                                    ratingCard(
+                                        name: partnerName,
+                                        sentiment: review.partnerSentiment,
+                                        stars: review.partnerStars,
+                                        dish: review.partnerDish,
+                                        tint: DateNightTheme.rose
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
