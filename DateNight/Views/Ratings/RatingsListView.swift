@@ -151,3 +151,36 @@ struct RatingsListView: View {
                         }
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+            }
+            .searchable(text: $filterText, prompt: "Search spots or dishes...")
+        }
+    }
+
+    private func ratingCard(name: String, sentiment: Sentiment, stars: Int, dish: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                Text(name)
+                    .font(.caption.bold())
+                    .foregroundStyle(tint)
+                Spacer()
+                Text(String(repeating: "★", count: stars))
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+            }
+            Text(sentiment.rawValue)
+                .font(.caption.weight(.semibold))
+            if !dish.isEmpty {
+                Text("“\(dish)”")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
