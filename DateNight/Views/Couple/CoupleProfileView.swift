@@ -122,3 +122,33 @@ struct CoupleProfileView: View {
         }
     }
 
+    private var advancedSettingsCard: some View {
+        GlassCard {
+            DisclosureGroup("Profile Preferences & Google Places Key", isExpanded: $showAdvancedSettings) {
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("Your Name", text: Binding(
+                        get: { profile?.yourName ?? "" },
+                        set: { profile?.yourName = $0 }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+
+                    TextField("Partner's Name", text: Binding(
+                        get: { profile?.partnerName ?? "" },
+                        set: { profile?.partnerName = $0 }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+
+                    TextField("Her favorite cuisines", text: Binding(
+                        get: { profile?.partnerFavoriteCuisines ?? "" },
+                        set: { profile?.partnerFavoriteCuisines = $0 }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+
+                    TextField("Dislikes / Avoid", text: Binding(
+                        get: { profile?.partnerDislikes ?? "" },
+                        set: { profile?.partnerDislikes = $0 }
+                    ))
+                    .textFieldStyle(.roundedBorder)
+
+                    Divider()
+
