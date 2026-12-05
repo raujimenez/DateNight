@@ -61,3 +61,33 @@ struct CoupleProfileView: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { showImportSheet = false }
                     }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Merge") {
+                            mergePartnerBundle()
+                            showImportSheet = false
+                        }
+                        .disabled(importJSONText.isEmpty)
+                    }
+                }
+            }
+        }
+        .alert("Couple Sync", isPresented: Binding(
+            get: { syncStatusMessage != nil },
+            set: { if !$0 { syncStatusMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(syncStatusMessage ?? "")
+        }
+    }
+
+    private var coupleBannerCard: some View {
+        HStack(spacing: 14) {
+            ZStack {
+                Circle()
+                    .fill(.white.opacity(0.18))
+                    .frame(width: 48, height: 48)
+                Image(systemName: "heart.fill")
+                    .font(.title3)
+                    .foregroundStyle(.white)
+            }
