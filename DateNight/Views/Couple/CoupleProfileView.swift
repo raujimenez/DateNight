@@ -91,3 +91,34 @@ struct CoupleProfileView: View {
                     .font(.title3)
                     .foregroundStyle(.white)
             }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(profile?.yourName ?? "You") & \(profile?.partnerName ?? "Partner")")
+                    .font(.system(.title3, design: .serif).bold())
+                Text("Pair Code · \(profile?.pairCode ?? "------")")
+                    .font(.caption.monospaced().weight(.medium))
+                    .opacity(0.88)
+            }
+            Spacer()
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .background(DateNightTheme.rose, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private var appearanceCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title: "Appearance")
+
+            GlassCard {
+                Picker("Theme", selection: $appearanceModeRaw) {
+                    ForEach(AppearanceMode.allCases) { mode in
+                        Label(mode.rawValue, systemImage: mode.icon)
+                            .tag(mode.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+    }
+
