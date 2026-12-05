@@ -46,3 +46,30 @@ struct AddReviewSheet: View {
                     TextField("What did she order? (optional)", text: $partnerDish)
                 }
             }
+            .navigationTitle("Log Food Spot")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        let review = FoodReview(
+                            placeId: placeName.lowercased().trimmingCharacters(in: .whitespacesAndNewlines),
+                            placeName: placeName.trimmingCharacters(in: .whitespacesAndNewlines),
+                            cuisine: cuisine,
+                            yourSentiment: yourSentiment,
+                            yourStars: yourStars,
+                            yourDish: yourDish,
+                            partnerSentiment: partnerSentiment,
+                            partnerStars: partnerStars,
+                            partnerDish: partnerDish
+                        )
+                        modelContext.insert(review)
+                        dismiss()
+                    }
+                    .disabled(placeName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
