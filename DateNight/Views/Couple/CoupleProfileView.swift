@@ -27,3 +27,37 @@ struct CoupleProfileView: View {
         reviews.filter { $0.partnerSentiment == .skip }
     }
 
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                coupleBannerCard
+                appearanceCard
+                insightsCard
+                syncCard
+                advancedSettingsCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 6)
+            .padding(.bottom, 28)
+        }
+        .onAppear {
+            if profiles.isEmpty {
+                modelContext.insert(CoupleProfile())
+            }
+        }
+        .sheet(isPresented: $showImportSheet) {
+            NavigationStack {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Paste the DateNight sync JSON from \(profile?.partnerName ?? "Partner") below:")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    TextEditor(text: $importJSONText)
+                        .font(.caption.monospaced())
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.3)))
+                }
+                .padding()
+                .navigationTitle("Import Partner Ratings")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showImportSheet = false }
+                    }
