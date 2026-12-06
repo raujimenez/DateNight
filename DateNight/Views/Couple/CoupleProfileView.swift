@@ -213,3 +213,32 @@ struct CoupleProfileView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var syncCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title: "Pair & Sync Ratings")
+
+            GlassCard {
+                VStack(spacing: 12) {
+                    if let activeProfile = profile {
+                        ShareLink(
+                            item: CoupleSyncService.exportJSON(profile: activeProfile, reviews: reviews),
+                            subject: Text("DateNight Sync from \(activeProfile.yourName)")
+                        ) {
+                            Label("Send Ratings to \(activeProfile.partnerName)", systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .foregroundStyle(.white)
+                                .background(DateNightTheme.coupleGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                    }
+
