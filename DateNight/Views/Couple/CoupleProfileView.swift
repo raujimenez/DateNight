@@ -152,3 +152,35 @@ struct CoupleProfileView: View {
 
                     Divider()
 
+                    SecureField("Google Places API Key (optional)", text: $googlePlacesAPIKey)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+
+                    Text("Apple Maps doesn't share public star ratings with apps. Paste a free Google Places API (New) key here to light up live 5-star ratings, review counts, and photos on all events & restaurants.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+
+                    if let consoleURL = URL(string: "https://console.cloud.google.com/apis/library/places-backend.googleapis.com") {
+                        Link(destination: consoleURL) {
+                            Label("Enable Places API (New) in Google Cloud", systemImage: "safari")
+                                .font(.caption.weight(.semibold))
+                        }
+                    }
+
+                    Divider()
+
+                    SecureField("SerpApi Key (optional — Live AMC Showtimes)", text: $serpAPIKey)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+
+                    Text("Optional: automatically loads tappable live movie titles & showtime pills for your selected AMC theater right inside the AMC tab.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.top, 10)
+            }
+            .font(.subheadline.weight(.semibold))
+            .tint(DateNightTheme.rose)
+        }
