@@ -184,3 +184,32 @@ struct CoupleProfileView: View {
             .font(.subheadline.weight(.semibold))
             .tint(DateNightTheme.rose)
         }
+    }
+
+    private var insightsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title: "\(profile?.partnerName ?? "Partner")'s Taste Profile")
+
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        statBadge(value: "\(partnerLovedSpots.count)", label: "Spots Loved", color: DateNightTheme.rose)
+                        statBadge(value: "\(partnerSkippedSpots.count)", label: "Auto-Skipped", color: .orange)
+                        statBadge(value: "\(reviews.count)", label: "Total Logged", color: DateNightTheme.indigo)
+                    }
+
+                    if !partnerLovedSpots.isEmpty {
+                        Divider()
+                        ForEach(partnerLovedSpots.prefix(3)) { spot in
+                            HStack {
+                                Image(systemName: "heart.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(DateNightTheme.rose)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(spot.placeName).font(.subheadline.weight(.semibold))
+                                    if !spot.partnerDish.isEmpty {
+                                        Text("Loved: \(spot.partnerDish)")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
