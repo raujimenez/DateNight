@@ -242,3 +242,33 @@ struct CoupleProfileView: View {
                         }
                     }
 
+                    Button { showImportSheet = true } label: {
+                        Label("Import \(profile?.partnerName ?? "Partner")'s Ratings", systemImage: "square.and.arrow.down")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.bordered)
+
+                    Text("Free AirDrop / iMessage sync works out of the box. Enable iCloud + CloudKit in Xcode Signing & Capabilities anytime for automatic background sync.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func statBadge(value: String, label: String, color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.title2.bold().monospacedDigit())
+                .foregroundStyle(color)
+            Text(label)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
