@@ -272,3 +272,38 @@ struct CoupleProfileView: View {
         .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
+    private func mergePartnerBundle() {
+        do {
+            let bundle = try CoupleSyncService.decodeBundle(from: importJSONText)
+            var mergedCount = 0
+            for incoming in bundle.reviews {
+                if let existing = reviews.first(where: {
+                    $0.placeId == incoming.placeId || $0.placeName.caseInsensitiveCompare(incoming.placeName) == .orderedSame
+                }) {
+                    existing.partnerSentiment = incoming.senderSentiment
+                    existing.partnerStars = incoming.senderStars
+                    existing.partnerDish = incoming.senderDish
+                    existing.partnerNotes = incoming.senderNotes
+                } else {
+                    let created = FoodReview(
+                        placeId: incoming.placeId,
+                        placeName: incoming.placeName,
+                        cuisine: incoming.cuisine,
+                        address: incoming.address,
+                        visitedAt: incoming.visitedAt,
+                        partnerSentiment: incoming.senderSentiment,
+                        partnerStars: incoming.senderStars,
+                        partnerDish: incoming.senderDish,
+                        partnerNotes: incoming.senderNotes
+                    )
+                    modelContext.insert(created)
+                }
+                mergedCount += 1
+            }
+            importJSONText = ""
+            syncStatusMessage = "Merged \(mergedCount) ratings from \(bundle.senderName)!"
+        } catch {
+            syncStatusMessage = "Could not import sync data: \(error.localizedDescription)"
+        }
+    }
+}
