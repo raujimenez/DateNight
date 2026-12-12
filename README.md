@@ -79,3 +79,44 @@ DateNight/
 │   │   ├── LocationManager.swift        # MainActor CoreLocation wrapper
 │   │   ├── MapSearchService.swift       # MapKit POI/corridor search, MKDirections & optional Google Places
 │   │   ├── CalendarService.swift        # EventKit calendar export
+│   │   └── CoupleSyncService.swift      # Codable JSON export/import for AirDrop & iMessage
+│   └── Views/
+│       ├── MainTabView.swift            # 2-tab root & editorial color system
+│       ├── Planner/
+│       │   ├── DatePlannerView.swift    # Single-screen Tonight & AMC Movie planner
+│       │   ├── PlacePickerSheet.swift   # List/Map picker, thumbnails, ratings & randomizer
+│       │   └── RouteMapView.swift       # Interactive parking pin editor & Look Around Street View
+│       ├── MovieMode/
+│       │   └── AMCMovieDateView.swift   # AMC showtimes service & theater helpers
+│       ├── Ratings/
+│       │   ├── RatingsListView.swift    # Dual Food Log & Couple switcher
+│       │   └── AddReviewSheet.swift     # Quick post-date dish & rating sheet
+│       └── Couple/
+│           └── CoupleProfileView.swift  # Taste profile, theme picker & optional API key settings
+└── docs/                                # README screenshots & walkthrough GIF
+```
+
+---
+
+## Getting Started
+
+### Requirements
+- **Xcode 16+** (Swift 6)
+- **iOS 17.0+** simulator or physical iPhone
+
+### Run in Xcode
+1. Clone the repository and open `DateNight.xcodeproj` in Xcode:
+   ```bash
+   git clone https://github.com/raujimenez/DateNight.git
+   open DateNight/DateNight.xcodeproj
+   ```
+2. Select the **DateNight** target → **Signing & Capabilities** and choose your Apple ID under **Team**.
+3. Pick an iPhone Simulator or your connected iPhone and press **⌘R** to build and run.
+
+### Optional API Keys (Not Required)
+DateNight works out of the box using **Apple MapKit**, **Apple Look Around**, and **EventKit** with zero configuration. If you want live Google star ratings/food photos or in-app AMC movie showtimes, you can optionally paste keys inside the app under **Food & Us → Couple & Sync → Optional Integrations**:
+
+- **Google Places API (New)** — enriches restaurant & event cards with live star ratings, review counts, price tiers, and venue photos.
+- **SerpApi** — loads live movie titles, formats, and tappable showtimes for selected AMC theaters.
+
+All optional keys are stored locally on-device in `UserDefaults` (`@AppStorage`) and are never checked into source control.
