@@ -47,3 +47,35 @@
   </table>
 </div>
 
+---
+
+## Key Features
+
+- **Anchor-Time Auto-Scheduler (`DateNightCore`)** — Set when your show, reservation, or movie starts (or when you can leave). DateNight calculates live driving times via `MKDirections`, meal duration, and parking buffers so you always know the exact **Leave by** time. Flip between **Dinner → Event** and **Event → Dinner** in one tap.
+- **Along-the-Way Corridor Dining & Event Finder** — Browse 18 curated event categories on a list or interactive map, then find local restaurants either **Near Event** or **Along the Way** using a 5-zone corridor search along your actual driving polyline.
+- **One-Tap Dinner Randomizer & Budget for 2** — Spin for a fresh local spot right from the planner card (prioritizing unvisited local gems and automatically skipping spots you or your partner disliked), with estimated dinner-for-two pricing and one-tap **Google Maps** & **TikTok Reviews** deep links.
+- **AMC A-List Movie Night Mode** — Dedicated quick-switch mode for AMC theaters with favorite theater pinning, one-tap **Open AMC App** & **Apple Wallet** launchers, quick-tap showtime slots, and optional live showtime parsing.
+- **Route & Parking Scout** — Preview both stops on a hybrid satellite map, tap anywhere to drop a custom **(P) Parking Pin** on a specific garage or side street (recalculating your drive time automatically), open native **Apple Look Around** Street View with automatic Google Street View fallback, and launch a **2-stop route** directly into Apple Maps or Google Maps.
+- **Dual Food Log & Partner Sync** — Log dishes and 5-star ratings for both you and your partner using SwiftData, then share or import your partner's ratings over AirDrop or iMessage JSON — no backend server required.
+- **Saved Dates & Apple Calendar Export** — Save favorite itineraries locally and export your full multi-stop schedule directly into Apple Calendar via EventKit.
+
+---
+
+## Architecture
+
+```text
+DateNight/
+├── DateNightCore/                       # Standalone Swift Package (pure logic + tests)
+│   ├── Sources/DateNightCore/
+│   │   ├── TimelineEngine.swift         # Bidirectional anchor-time & buffer math
+│   │   ├── RouteProximityEngine.swift   # Haversine, corridor detour & segment math
+│   │   └── RandomizerEngine.swift       # Weighted local-gem & dislike-aware picker
+│   └── Tests/DateNightCoreTests/
+├── DateNight/                           # Native iOS SwiftUI App (iOS 17+)
+│   ├── Models/
+│   │   ├── DateModels.swift             # SwiftData models (DatePlan, FoodReview, CoupleProfile, FavoriteTheater)
+│   │   └── PlaceCandidate.swift         # MapKit/Google place model, categories, deep links & cost estimates
+│   ├── Services/
+│   │   ├── LocationManager.swift        # MainActor CoreLocation wrapper
+│   │   ├── MapSearchService.swift       # MapKit POI/corridor search, MKDirections & optional Google Places
+│   │   ├── CalendarService.swift        # EventKit calendar export
