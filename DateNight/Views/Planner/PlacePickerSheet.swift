@@ -320,7 +320,7 @@ struct PlacePickerSheet: View {
                     ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
                 results = try await searchService.searchDining(
                     query: query.isEmpty ? "restaurant" : query,
-                    origin: locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude),
+                    origin: locationManager.effectiveOriginGeo,
                     event: eventGeo,
                     mode: proximityMode,
                     maxMiles: maxMiles,

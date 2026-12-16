@@ -467,8 +467,7 @@ struct DatePlannerView: View {
         isSpinningDinner = true
         defer { isSpinningDinner = false }
 
-        let center = locationManager.effectiveOrigin
-        let originGeo = locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
+        let originGeo = locationManager.effectiveOriginGeo
         let eventGeo = vm.selectedEvent?.geoCoordinate ?? originGeo
 
         if let spots = try? await searchService.searchDining(

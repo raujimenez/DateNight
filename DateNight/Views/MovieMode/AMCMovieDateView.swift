@@ -55,7 +55,6 @@ struct AMCMovieDateView: View {
     )
 
     @State private var currentStep: MovieStep = .movie
-    @State private var selectedDate: Date = Date()
     @State private var proximityMode: DiningProximityMode = .alongTheWay
 
 
@@ -200,6 +199,9 @@ struct AMCMovieDateView: View {
                     }
                 }
             }
+            .onChange(of: vm.order) { _, _ in
+                Task { await updateDriveTimes() }
+            }
             .sheet(isPresented: $showTheaterPicker) {
                 PlacePickerSheet(
                     mode: .amcTheaterFinder,
@@ -266,7 +268,7 @@ struct AMCMovieDateView: View {
         withAnimation(.snappy) {
             vm.movieTitle = movie
             vm.showtimeLabel = timeString
-            if let parsed = AMCShowtimeService.parseShowtime(timeString, on: selectedDate) {
+            if let parsed = AMCShowtimeService.parseShowtime(timeString, on: vm.anchorTime) {
                 vm.anchorTime = parsed
             }
         }

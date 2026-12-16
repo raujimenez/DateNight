@@ -408,9 +408,8 @@ struct MovieScheduleStepView: View {
             if vm.selectedDinner != nil || vm.selectedEvent != nil {
                 HStack(spacing: 10) {
                     Button {
-                        let first = vm.order == .dinnerThenEvent ? vm.selectedDinner : vm.selectedEvent
-                        let second = vm.order == .dinnerThenEvent ? vm.selectedEvent : vm.selectedDinner
-                        PlaceCandidate.openMultiStopInAppleMaps(first: first, second: second)
+                        let stops = vm.orderedStops
+                        PlaceCandidate.openMultiStopInAppleMaps(first: stops.first, second: stops.second)
                     } label: {
                         GlassCard {
                             HStack {
@@ -425,9 +424,8 @@ struct MovieScheduleStepView: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        let first = vm.order == .dinnerThenEvent ? vm.selectedDinner : vm.selectedEvent
-                        let second = vm.order == .dinnerThenEvent ? vm.selectedEvent : vm.selectedDinner
-                        PlaceCandidate.openMultiStopInGoogleMaps(first: first, second: second)
+                        let stops = vm.orderedStops
+                        PlaceCandidate.openMultiStopInGoogleMaps(first: stops.first, second: stops.second)
                     } label: {
                         GlassCard {
                             HStack {

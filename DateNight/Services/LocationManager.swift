@@ -24,6 +24,12 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         currentLocation ?? homeCoordinate ?? MapSearchService.defaultCoordinate
     }
 
+    /// `effectiveOrigin` expressed as a `DateNightCore.GeoCoordinate`.
+    var effectiveOriginGeo: GeoCoordinate {
+        let coord = effectiveOrigin
+        return GeoCoordinate(latitude: coord.latitude, longitude: coord.longitude)
+    }
+
     /// True when `effectiveOrigin` is the Dallas default because location is denied or failed and no home address is set.
     var isUsingFallbackLocation: Bool {
         currentLocation == nil && homeCoordinate == nil && (isDeniedOrRestricted || lastError != nil)
