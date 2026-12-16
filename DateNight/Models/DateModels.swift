@@ -187,6 +187,12 @@ final class CoupleProfile {
         self.yourName = yourName
         self.partnerName = partnerName
     }
+
+    // Optional home / start address used when device location is unavailable.
+    var homeAddress: String = ""
+    var homeLatitude: Double = 0
+    var homeLongitude: Double = 0
+    var hasHomeCoordinate: Bool = false
 }
 
 /// Favorite nearby AMC theater saved for one-tap Movie & Food dates.

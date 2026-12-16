@@ -1,6 +1,16 @@
 import SwiftUI
+import SwiftData
+import CoreLocation
 
 struct MainTabView: View {
+    @Environment(LocationManager.self) private var locationManager
+    @Query private var profiles: [CoupleProfile]
+
+    private var homeCoordinate: CLLocationCoordinate2D? {
+        guard let p = profiles.first, p.hasHomeCoordinate else { return nil }
+        return CLLocationCoordinate2D(latitude: p.homeLatitude, longitude: p.homeLongitude)
+    }
+
     var body: some View {
         TabView {
             DatePlannerView()
@@ -14,6 +24,9 @@ struct MainTabView: View {
                 }
         }
         .tint(DateNightTheme.rose)
+        .task(id: profiles.first.map { "\($0.hasHomeCoordinate)-\($0.homeLatitude)-\($0.homeLongitude)" }) {
+            locationManager.homeCoordinate = homeCoordinate
+        }
     }
 }
 

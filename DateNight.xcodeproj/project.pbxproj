@@ -7,6 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4DBEA97466032184E171D2E /* PickerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DBEA97466032184E171D2E /* PickerListView.swift */; };
+		A4D97EB08AE3997B0247AAAE /* PickerMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */; };
+		A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4390761295A525FD4C47169 /* MovieStepSections.swift */; };
+		A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */; };
+		A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */; };
+		A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */; };
+		A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48358464875E17CD2E8D144 /* APIKeyField.swift */; };
+		A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000100000000000001000 /* PlaceThumbnailViews.swift */; };
+		A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000000000000000000000 /* SavedDatePlansSheet.swift */; };
+		A20000300000000000000030 /* LocationFallbackBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000300000000000000030 /* LocationFallbackBanner.swift */; };
+		A20000200000000000000020 /* DrivingLegs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000200000000000000020 /* DrivingLegs.swift */; };
+		A20000100000000000000010 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000100000000000000010 /* KeychainStore.swift */; };
+		A20000000000000000000000 /* AMCShowtimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000000 /* AMCShowtimeService.swift */; };
 		A10000010000000000000001 /* DateNightApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* DateNightApp.swift */; };
 		A10000020000000000000002 /* DateModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000002 /* DateModels.swift */; };
 		A10000030000000000000003 /* PlaceCandidate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000003 /* PlaceCandidate.swift */; };
@@ -27,6 +40,19 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B4DBEA97466032184E171D2E /* PickerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerListView.swift; sourceTree = "<group>"; };
+		B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerMapView.swift; sourceTree = "<group>"; };
+		B4390761295A525FD4C47169 /* MovieStepSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieStepSections.swift; sourceTree = "<group>"; };
+		B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryCardView.swift; sourceTree = "<group>"; };
+		B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveByHeaderView.swift; sourceTree = "<group>"; };
+		B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryViewModel.swift; sourceTree = "<group>"; };
+		B48358464875E17CD2E8D144 /* APIKeyField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKeyField.swift; sourceTree = "<group>"; };
+		B30000100000000000001000 /* PlaceThumbnailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceThumbnailViews.swift; sourceTree = "<group>"; };
+		B30000000000000000000000 /* SavedDatePlansSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedDatePlansSheet.swift; sourceTree = "<group>"; };
+		B20000300000000000000030 /* LocationFallbackBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationFallbackBanner.swift; sourceTree = "<group>"; };
+		B20000200000000000000020 /* DrivingLegs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrivingLegs.swift; sourceTree = "<group>"; };
+		B20000100000000000000010 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		B20000000000000000000000 /* AMCShowtimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AMCShowtimeService.swift; sourceTree = "<group>"; };
 		B00000010000000000000001 /* DateNight.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DateNight.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000010000000000000001 /* DateNightApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateNightApp.swift; sourceTree = "<group>"; };
 		B10000020000000000000002 /* DateModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateModels.swift; sourceTree = "<group>"; };
@@ -101,6 +127,10 @@
 			isa = PBXGroup;
 			children = (
 				B10000040000000000000004 /* LocationManager.swift */,
+				B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */,
+				B20000200000000000000020 /* DrivingLegs.swift */,
+				B20000100000000000000010 /* KeychainStore.swift */,
+				B20000000000000000000000 /* AMCShowtimeService.swift */,
 				B10000050000000000000005 /* MapSearchService.swift */,
 				B10000060000000000000006 /* CalendarService.swift */,
 				B10000070000000000000007 /* CoupleSyncService.swift */,
@@ -112,6 +142,8 @@
 			isa = PBXGroup;
 			children = (
 				B10000080000000000000008 /* MainTabView.swift */,
+				B20000300000000000000030 /* LocationFallbackBanner.swift */,
+				B48358464875E17CD2E8D144 /* APIKeyField.swift */,
 				G10000050000000000000005 /* Planner */,
 				G10000060000000000000006 /* MovieMode */,
 				G10000070000000000000007 /* Ratings */,
@@ -124,7 +156,13 @@
 			isa = PBXGroup;
 			children = (
 				B10000090000000000000009 /* DatePlannerView.swift */,
+				B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */,
+				B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */,
+				B30000100000000000001000 /* PlaceThumbnailViews.swift */,
+				B30000000000000000000000 /* SavedDatePlansSheet.swift */,
 				B10000100000000000000010 /* PlacePickerSheet.swift */,
+				B4DBEA97466032184E171D2E /* PickerListView.swift */,
+				B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */,
 				B10000110000000000000011 /* RouteMapView.swift */,
 			);
 			path = Planner;
@@ -134,6 +172,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000120000000000000012 /* AMCMovieDateView.swift */,
+				B4390761295A525FD4C47169 /* MovieStepSections.swift */,
 			);
 			path = MovieMode;
 			sourceTree = "<group>";
@@ -229,6 +268,19 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A4DBEA97466032184E171D2E /* PickerListView.swift in Sources */,
+				A4D97EB08AE3997B0247AAAE /* PickerMapView.swift in Sources */,
+				A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */,
+				A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */,
+				A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */,
+				A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */,
+				A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */,
+				A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */,
+				A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */,
+				A20000300000000000000030 /* LocationFallbackBanner.swift in Sources */,
+				A20000200000000000000020 /* DrivingLegs.swift in Sources */,
+				A20000100000000000000010 /* KeychainStore.swift in Sources */,
+				A20000000000000000000000 /* AMCShowtimeService.swift in Sources */,
 				A10000050000000000000005 /* MapSearchService.swift in Sources */,
 				A10000060000000000000006 /* CalendarService.swift in Sources */,
 				A10000070000000000000007 /* CoupleSyncService.swift in Sources */,
