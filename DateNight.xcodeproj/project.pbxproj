@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48358464875E17CD2E8D144 /* APIKeyField.swift */; };
 		A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000100000000000001000 /* PlaceThumbnailViews.swift */; };
 		A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000000000000000000000 /* SavedDatePlansSheet.swift */; };
 		A20000300000000000000030 /* LocationFallbackBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000300000000000000030 /* LocationFallbackBanner.swift */; };
@@ -33,6 +34,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B48358464875E17CD2E8D144 /* APIKeyField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKeyField.swift; sourceTree = "<group>"; };
 		B30000100000000000001000 /* PlaceThumbnailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceThumbnailViews.swift; sourceTree = "<group>"; };
 		B30000000000000000000000 /* SavedDatePlansSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedDatePlansSheet.swift; sourceTree = "<group>"; };
 		B20000300000000000000030 /* LocationFallbackBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationFallbackBanner.swift; sourceTree = "<group>"; };
@@ -128,6 +130,7 @@
 			children = (
 				B10000080000000000000008 /* MainTabView.swift */,
 				B20000300000000000000030 /* LocationFallbackBanner.swift */,
+				B48358464875E17CD2E8D144 /* APIKeyField.swift */,
 				G10000050000000000000005 /* Planner */,
 				G10000060000000000000006 /* MovieMode */,
 				G10000070000000000000007 /* Ratings */,
@@ -247,6 +250,7 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */,
 				A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */,
 				A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */,
 				A20000300000000000000030 /* LocationFallbackBanner.swift in Sources */,

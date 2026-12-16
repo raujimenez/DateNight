@@ -497,7 +497,7 @@ struct AMCMovieDateView: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
 
-                                        SecureField("Paste SerpApi key", text: Binding(get: { apiKeys.serpAPIKey }, set: { apiKeys.serpAPIKey = $0 }))
+                                        APIKeyField(title: "Paste SerpApi key", keyPath: \.serpAPIKey, apiKeys: apiKeys)
                                             .textFieldStyle(.roundedBorder)
                                             .textInputAutocapitalization(.never)
                                             .autocorrectionDisabled()

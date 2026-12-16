@@ -78,6 +78,9 @@ struct PlacePickerSheet: View {
                         .pickerStyle(.segmented)
                         .padding(.horizontal, 16)
 
+                        LocationFallbackBanner()
+                            .padding(.horizontal, 16)
+
                         if mode == .eventFinder {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
@@ -686,7 +689,7 @@ struct PlacePickerSheet: View {
         guard mode == .diningRandomizer,
               proximityMode == .alongTheWay,
               let eventGeo = eventCoordinate else { return }
-        let start = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let start = locationManager.effectiveOrigin
         let end = CLLocationCoordinate2D(latitude: eventGeo.latitude, longitude: eventGeo.longitude)
         let res = await searchService.drivingRoute(from: start, to: end)
         corridorRoute = res.route
@@ -698,7 +701,7 @@ struct PlacePickerSheet: View {
     /// - Event / AMC Finder: fits the found places (or current location if none yet).
     private func fitMapToContext(animated: Bool) {
         var coords: [CLLocationCoordinate2D] = []
-        let userCoord = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let userCoord = locationManager.effectiveOrigin
 
         if mode == .diningRandomizer, let eventGeo = eventCoordinate {
             let eventCoord = CLLocationCoordinate2D(latitude: eventGeo.latitude, longitude: eventGeo.longitude)
@@ -789,7 +792,7 @@ struct PlacePickerSheet: View {
         errorMessage = nil
         defer { isLoading = false }
 
-        let center = customCenter ?? locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let center = customCenter ?? locationManager.effectiveOrigin
         do {
             switch mode {
             case .diningRandomizer:

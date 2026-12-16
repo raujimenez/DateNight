@@ -16,20 +16,28 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         authorizationStatus == .denied || authorizationStatus == .restricted
     }
 
-    /// Where route/drive-time calculations start: the real location, or the Dallas default.
+    /// Home / start address from the Couple profile, used when there is no live location.
+    var homeCoordinate: CLLocationCoordinate2D?
+
+    /// Where route/drive-time calculations start: real location, then home address, then Dallas.
     var effectiveOrigin: CLLocationCoordinate2D {
-        currentLocation ?? MapSearchService.defaultCoordinate
+        currentLocation ?? homeCoordinate ?? MapSearchService.defaultCoordinate
     }
 
-    /// True when `effectiveOrigin` is the Dallas fallback because location is denied or failed.
+    /// True when `effectiveOrigin` is the Dallas default because location is denied or failed and no home address is set.
     var isUsingFallbackLocation: Bool {
-        currentLocation == nil && (isDeniedOrRestricted || lastError != nil)
+        currentLocation == nil && homeCoordinate == nil && (isDeniedOrRestricted || lastError != nil)
+    }
+
+    /// True while the location permission prompt has not been answered yet.
+    var isAwaitingPermission: Bool {
+        currentLocation == nil && authorizationStatus == .notDetermined
     }
 
     var fallbackMessage: String {
         isDeniedOrRestricted
-            ? "Location is off, so drive times start from downtown Dallas. Enable location in Settings for accurate routes."
-            : "Couldn't get your location, so drive times start from downtown Dallas."
+            ? "Location is off, so drive times start from downtown Dallas. Enable location in Settings or set a home address in Food & Us > Couple profile."
+            : "Couldn't get your location, so drive times start from downtown Dallas. Set a home address in Food & Us > Couple profile."
     }
 
     override init() {

@@ -5,7 +5,11 @@ struct LocationFallbackBanner: View {
     @Environment(LocationManager.self) private var locationManager
 
     var body: some View {
-        if locationManager.isUsingFallbackLocation {
+        if locationManager.isAwaitingPermission {
+            Label("Allow location access to start drive times from where you are.", systemImage: "location")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if locationManager.isUsingFallbackLocation {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "location.slash.fill")
                 Text(locationManager.fallbackMessage)
