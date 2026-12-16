@@ -58,7 +58,7 @@ struct PlacePickerSheet: View {
             let rev = reviewFor(place)
             if rev?.partnerSentiment == .skip || rev?.yourSentiment == .skip { return false }
             if localOnly && place.isChain { return false }
-            if newSpotsOnly && rev != nil { return false }
+            if newSpotsOnly && (rev?.youVisited ?? false) { return false }
             return true
         }
     }
@@ -363,7 +363,7 @@ struct PlacePickerSheet: View {
                 name: place.name,
                 category: place.category,
                 isChain: place.isChain,
-                previouslyVisited: rev != nil,
+                previouslyVisited: rev?.youVisited ?? false,
                 yourSentiment: rev?.yourSentiment,
                 partnerSentiment: rev?.partnerSentiment
             )

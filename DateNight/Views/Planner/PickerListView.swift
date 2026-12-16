@@ -191,8 +191,8 @@ struct PickerListView: View {
                                                 Text(place.name)
                                                     .font(.headline.bold())
                                                     .lineLimit(1)
-                                                if let rev {
-                                                    Text(rev.partnerSentiment.rawValue)
+                                                if let sentiment = rev?.partnerSentiment {
+                                                    Text(sentiment.rawValue)
                                                         .font(.caption2.bold())
                                                         .padding(.horizontal, 7)
                                                         .padding(.vertical, 2)

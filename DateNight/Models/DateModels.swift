@@ -87,7 +87,10 @@ final class DatePlan {
 }
 
 /// Post-date food & restaurant rating logged locally in SwiftData, with separate fields
-/// for both partners so you can see what she liked/disliked and what you ordered.
+/// for both partners so you can see what each of you liked/disliked and what you ordered.
+///
+/// `yourSentimentRaw` / `yourStars` (and the partner equivalents) are `nil` when you have not rated or visited the place
+/// (for example a review that only exists because your partner shared it).
 @Model
 final class FoodReview {
     var id: UUID = UUID()
@@ -98,14 +101,14 @@ final class FoodReview {
     var visitedAt: Date = Date()
 
     // Your rating & dish
-    var yourSentimentRaw: String = Sentiment.liked.rawValue
-    var yourStars: Int = 4
+    var yourSentimentRaw: String? = Sentiment.liked.rawValue
+    var yourStars: Int? = 4
     var yourDish: String = ""
     var yourNotes: String = ""
 
     // Partner's rating & dish
-    var partnerSentimentRaw: String = Sentiment.liked.rawValue
-    var partnerStars: Int = 4
+    var partnerSentimentRaw: String? = Sentiment.liked.rawValue
+    var partnerStars: Int? = 4
     var partnerDish: String = ""
     var partnerNotes: String = ""
 
@@ -115,12 +118,12 @@ final class FoodReview {
         cuisine: String = "",
         address: String = "",
         visitedAt: Date = Date(),
-        yourSentiment: Sentiment = .liked,
-        yourStars: Int = 4,
+        yourSentiment: Sentiment? = .liked,
+        yourStars: Int? = 4,
         yourDish: String = "",
         yourNotes: String = "",
-        partnerSentiment: Sentiment = .liked,
-        partnerStars: Int = 4,
+        partnerSentiment: Sentiment? = .liked,
+        partnerStars: Int? = 4,
         partnerDish: String = "",
         partnerNotes: String = ""
     ) {
@@ -129,25 +132,33 @@ final class FoodReview {
         self.cuisine = cuisine
         self.address = address
         self.visitedAt = visitedAt
-        self.yourSentimentRaw = yourSentiment.rawValue
+        self.yourSentimentRaw = yourSentiment?.rawValue
         self.yourStars = yourStars
         self.yourDish = yourDish
         self.yourNotes = yourNotes
-        self.partnerSentimentRaw = partnerSentiment.rawValue
+        self.partnerSentimentRaw = partnerSentiment?.rawValue
         self.partnerStars = partnerStars
         self.partnerDish = partnerDish
         self.partnerNotes = partnerNotes
     }
 
-    var yourSentiment: Sentiment {
-        get { Sentiment(rawValue: yourSentimentRaw) ?? .liked }
-        set { yourSentimentRaw = newValue.rawValue }
+    /// `nil` when you haven't rated / visited this place yet.
+    var yourSentiment: Sentiment? {
+        get { yourSentimentRaw.flatMap { Sentiment(rawValue: $0) } }
+        set { yourSentimentRaw = newValue?.rawValue }
     }
 
-    var partnerSentiment: Sentiment {
-        get { Sentiment(rawValue: partnerSentimentRaw) ?? .liked }
-        set { partnerSentimentRaw = newValue.rawValue }
+    /// True when you have your own rating for this place (as opposed to a partner-only import).
+    var youVisited: Bool { yourSentimentRaw != nil }
+
+    /// `nil` when your partner hasn't rated this place yet.
+    var partnerSentiment: Sentiment? {
+        get { partnerSentimentRaw.flatMap { Sentiment(rawValue: $0) } }
+        set { partnerSentimentRaw = newValue?.rawValue }
     }
+
+    /// True when your partner has their own rating for this place.
+    var partnerVisited: Bool { partnerSentimentRaw != nil }
 }
 
 /// Shared couple profile storing names, dining preferences, and AMC A-List defaults.
@@ -158,6 +169,11 @@ final class CoupleProfile {
     var partnerName: String = "Partner"
     var partnerFavoriteCuisines: String = "Tacos, Ramen, Italian"
     var partnerDislikes: String = ""
+    /// Your own dining preferences, shared with your partner via sync export.
+    var yourFavoriteCuisines: String = ""
+    var yourDislikes: String = ""
+    /// Pair code of the partner's device, learned from the first import (empty until paired).
+    var partnerPairCode: String = ""
     var defaultMaxDetourMiles: Double = 3.5
     var defaultDinnerMinutes: Int = 75
     var defaultMovieDinnerMinutes: Int = 50

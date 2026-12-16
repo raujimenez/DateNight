@@ -209,7 +209,7 @@ struct ItineraryCardView: View {
                                             .foregroundStyle(.secondary)
                                             .lineLimit(1)
                                     } else {
-                                        Text("Skips chains & spots she disliked")
+                                        Text("Skips chains & spots your partner disliked")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
