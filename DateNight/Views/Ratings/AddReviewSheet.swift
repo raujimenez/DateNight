@@ -29,6 +29,7 @@ struct AddReviewSheet: View {
     /// A partner-only review (you haven't rated it) for the same place, if one exists.
     private var unratedMatch: FoodReview? {
         if let editing { return editing }
+        guard !trimmedName.isEmpty else { return nil }
         let id = trimmedName.lowercased()
         return allReviews.first { !$0.youVisited && ($0.placeId == id || $0.placeName.caseInsensitiveCompare(trimmedName) == .orderedSame) }
     }
@@ -81,7 +82,10 @@ struct AddReviewSheet: View {
                             match.yourSentiment = yourSentiment
                             match.yourStars = yourStars
                             match.yourDish = yourDish
-                            if !cuisine.isEmpty && match.cuisine.isEmpty { match.cuisine = cuisine }
+                            let trimmedCuisine = cuisine.trimmingCharacters(in: .whitespacesAndNewlines)
+                            if !trimmedCuisine.isEmpty && (editing != nil || match.cuisine.isEmpty) {
+                                match.cuisine = trimmedCuisine
+                            }
                             dismiss()
                             return
                         }

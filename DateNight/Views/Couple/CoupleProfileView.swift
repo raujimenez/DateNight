@@ -336,8 +336,8 @@ struct CoupleProfileView: View {
 
     private func mergePartnerBundle(_ bundle: CoupleSyncBundle) {
         guard let activeProfile = profile else { return }
-        if activeProfile.partnerPairCode.isEmpty {
-            activeProfile.partnerPairCode = bundle.pairCode
+        if activeProfile.partnerPairCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            activeProfile.partnerPairCode = bundle.pairCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         }
 
         var mergedCount = 0

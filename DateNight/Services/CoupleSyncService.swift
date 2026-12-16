@@ -118,9 +118,9 @@ enum CoupleSyncService {
     }
 
     static func checkPairCode(bundle: CoupleSyncBundle, ownCode: String, storedPartnerCode: String) -> PairCodeCheck {
-        let stored = storedPartnerCode.trimmingCharacters(in: .whitespaces).uppercased()
-        let received = bundle.pairCode.trimmingCharacters(in: .whitespaces).uppercased()
-        let own = ownCode.trimmingCharacters(in: .whitespaces).uppercased()
+        let stored = storedPartnerCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let received = bundle.pairCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let own = ownCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         if received.isEmpty { return .missingCode }
         if received == own { return .ownCode }
         if stored.isEmpty { return .firstPairing }
