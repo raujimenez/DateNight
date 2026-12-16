@@ -7,8 +7,7 @@ struct CoupleProfileView: View {
     @Query private var profiles: [CoupleProfile]
     @Query private var reviews: [FoodReview]
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
-    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
-    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+    @Environment(APIKeySettings.self) private var apiKeys
 
     @State private var importJSONText = ""
     @State private var showImportSheet = false
@@ -152,7 +151,7 @@ struct CoupleProfileView: View {
 
                     Divider()
 
-                    SecureField("Google Places API Key (optional)", text: $googlePlacesAPIKey)
+                    SecureField("Google Places API Key (optional)", text: Binding(get: { apiKeys.googlePlacesAPIKey }, set: { apiKeys.googlePlacesAPIKey = $0 }))
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -170,7 +169,7 @@ struct CoupleProfileView: View {
 
                     Divider()
 
-                    SecureField("SerpApi Key (optional — Live AMC Showtimes)", text: $serpAPIKey)
+                    SecureField("SerpApi Key (optional — Live AMC Showtimes)", text: Binding(get: { apiKeys.serpAPIKey }, set: { apiKeys.serpAPIKey = $0 }))
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()

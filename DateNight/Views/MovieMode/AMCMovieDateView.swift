@@ -29,95 +29,6 @@ enum MovieStep: Int, CaseIterable, Identifiable {
     }
 }
 
-struct MovieShowing: Identifiable, Hashable, Sendable {
-    let id: String
-    let title: String
-    let format: String?
-    let times: [String]
-}
-
-/// Fetches live theater showtimes via SerpApi (Google Showtimes) when a free API key is configured.
-@MainActor
-final class AMCShowtimeService {
-    func fetchShowtimes(theaterName: String, address: String, serpAPIKey: String) async -> [MovieShowing] {
-        let key = serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !key.isEmpty else { return [] }
-
-        let query = "\(theaterName) showtimes"
-        var comps = URLComponents(string: "https://serpapi.com/search.json")
-        comps?.queryItems = [
-            URLQueryItem(name: "engine", value: "google"),
-            URLQueryItem(name: "q", value: query),
-            URLQueryItem(name: "location", value: address.isEmpty ? "Dallas, Texas" : address),
-            URLQueryItem(name: "api_key", value: key)
-        ]
-        guard let url = comps?.url else { return [] }
-
-        guard let (data, response) = try? await URLSession.shared.data(from: url),
-              let http = response as? HTTPURLResponse,
-              (200...299).contains(http.statusCode),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let showtimesArray = json["showtimes"] as? [[String: Any]] else {
-            return []
-        }
-
-        // Pull today's movies from the first day entry
-        guard let firstDay = showtimesArray.first,
-              let movies = firstDay["movies"] as? [[String: Any]] else {
-            return []
-        }
-
-        return movies.compactMap { movie in
-            guard let name = movie["name"] as? String else { return nil }
-            let showingGroups = movie["showing"] as? [[String: Any]] ?? []
-            var allTimes: [String] = []
-            var detectedFormat: String?
-            for group in showingGroups {
-                if detectedFormat == nil, let type = group["type"] as? String, !type.isEmpty {
-                    detectedFormat = type
-                }
-                if let times = group["time"] as? [String] {
-                    allTimes.append(contentsOf: times)
-                }
-            }
-            guard !allTimes.isEmpty else { return nil }
-            return MovieShowing(
-                id: "\(name)-\(allTimes.joined(separator: ","))",
-                title: name,
-                format: detectedFormat,
-                times: allTimes
-            )
-        }
-    }
-
-    /// Parses a showtime string like "7:15pm" or "19:30" into a `Date` on the selected day.
-    static func parseShowtime(_ raw: String, on day: Date) -> Date? {
-        let cleaned = raw
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: " ", with: "")
-            .uppercased()
-
-        let formats = ["h:mma", "hh:mma", "H:mm", "ha"]
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-
-        for fmt in formats {
-            formatter.dateFormat = fmt
-            if let parsed = formatter.date(from: cleaned) {
-                let cal = Calendar.current
-                let timeParts = cal.dateComponents([.hour, .minute], from: parsed)
-                return cal.date(
-                    bySettingHour: timeParts.hour ?? 19,
-                    minute: timeParts.minute ?? 0,
-                    second: 0,
-                    of: day
-                )
-            }
-        }
-        return nil
-    }
-}
-
 private struct InAppSafariSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController {
@@ -131,7 +42,7 @@ struct AMCMovieDateView: View {
     @Environment(LocationManager.self) private var locationManager
     @Query private var favoriteTheaters: [FavoriteTheater]
     @Query private var reviews: [FoodReview]
-    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+    @Environment(APIKeySettings.self) private var apiKeys
 
     @State private var currentStep: MovieStep = .movie
     @State private var selectedDate: Date = Date()
@@ -213,6 +124,8 @@ struct AMCMovieDateView: View {
 
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
+                            LocationFallbackBanner()
+
                             Text(currentStep.headline)
                                 .font(.title2.bold())
                                 .padding(.horizontal, 4)
@@ -287,7 +200,7 @@ struct AMCMovieDateView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        openAMCApp()
+                        AMCLauncher.open()
                     } label: {
                         Label("AMC", systemImage: "ticket.fill")
                             .font(.caption.bold())
@@ -324,7 +237,7 @@ struct AMCMovieDateView: View {
             }
             .sheet(isPresented: $showMapSheet) {
                 RouteMapView(
-                    origin: locationManager.currentLocation ?? MapSearchService.defaultCoordinate,
+                    origin: locationManager.effectiveOrigin,
                     dinner: selectedFood,
                     event: selectedTheater,
                     order: order,
@@ -360,7 +273,7 @@ struct AMCMovieDateView: View {
         VStack(spacing: 14) {
             // Quick shortcuts for AMC App & Apple Wallet
             HStack(spacing: 10) {
-                Button { openAMCApp() } label: {
+                Button { AMCLauncher.open() } label: {
                     GlassCard {
                         HStack(spacing: 8) {
                             Image(systemName: "ticket.fill").foregroundStyle(DateNightTheme.crimson)
@@ -576,7 +489,7 @@ struct AMCMovieDateView: View {
                             DatePicker("Or pick exact time", selection: $showtime, displayedComponents: [.date, .hourAndMinute])
                                 .font(.caption.weight(.semibold))
 
-                            if serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            if apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                 Divider()
                                 DisclosureGroup("Load Live Showtimes Natively (Free Key)", isExpanded: $showShowtimeKeySetup) {
                                     VStack(alignment: .leading, spacing: 8) {
@@ -584,7 +497,7 @@ struct AMCMovieDateView: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
 
-                                        SecureField("Paste SerpApi key", text: $serpAPIKey)
+                                        SecureField("Paste SerpApi key", text: Binding(get: { apiKeys.serpAPIKey }, set: { apiKeys.serpAPIKey = $0 }))
                                             .textFieldStyle(.roundedBorder)
                                             .textInputAutocapitalization(.never)
                                             .autocorrectionDisabled()
@@ -602,7 +515,7 @@ struct AMCMovieDateView: View {
                                             .buttonStyle(.borderedProminent)
                                             .tint(DateNightTheme.crimson)
                                             .controlSize(.small)
-                                            .disabled(serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                            .disabled(apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                                         }
                                     }
                                     .padding(.top, 6)
@@ -787,7 +700,7 @@ struct AMCMovieDateView: View {
 
     private func loadLiveShowtimes() async {
         guard let theater = selectedTheater else { return }
-        guard !serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard !apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             liveShowings = []
             return
         }
@@ -796,7 +709,7 @@ struct AMCMovieDateView: View {
         liveShowings = await showtimeService.fetchShowtimes(
             theaterName: theater.name,
             address: theater.address,
-            serpAPIKey: serpAPIKey
+            serpAPIKey: apiKeys.serpAPIKey
         )
     }
 
@@ -805,30 +718,13 @@ struct AMCMovieDateView: View {
         liveBrowserURL = URL(string: "https://www.google.com/search?q=\(q)")
     }
 
-    private func openAMCApp() {
-        let appScheme = URL(string: "amctheatres://")!
-        let webFallback = URL(string: "https://www.amctheatres.com/movies")!
-        if UIApplication.shared.canOpenURL(appScheme) {
-            UIApplication.shared.open(appScheme)
-        } else {
-            UIApplication.shared.open(webFallback)
-        }
-    }
-
     private func updateDriveTimes() async {
-        let origin = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
         let first = order == .dinnerThenEvent ? selectedFood?.coordinate : selectedTheater?.coordinate
         let second = order == .dinnerThenEvent ? selectedTheater?.coordinate : selectedFood?.coordinate
-
-        if let first {
-            let r1 = await searchService.drivingRoute(from: origin, to: first)
-            leg1Route = r1.route
-            driveToFirstMinutes = r1.minutes
-            if let second {
-                let r2 = await searchService.drivingRoute(from: first, to: second)
-                leg2Route = r2.route
-                driveBetweenMinutes = r2.minutes
-            }
-        }
+        let legs = await searchService.drivingLegs(from: locationManager.effectiveOrigin, first: first, second: second)
+        if let r = legs.leg1Route { leg1Route = r }
+        if let m = legs.driveToFirstMinutes { driveToFirstMinutes = m }
+        if let r = legs.leg2Route { leg2Route = r }
+        if let m = legs.driveBetweenMinutes { driveBetweenMinutes = m }
     }
 }

@@ -9,6 +9,28 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     var currentLocation: CLLocationCoordinate2D?
     var authorizationStatus: CLAuthorizationStatus = .notDetermined
+    /// Last error reported by Core Location; cleared when a fix arrives.
+    var lastError: Error?
+
+    var isDeniedOrRestricted: Bool {
+        authorizationStatus == .denied || authorizationStatus == .restricted
+    }
+
+    /// Where route/drive-time calculations start: the real location, or the Dallas default.
+    var effectiveOrigin: CLLocationCoordinate2D {
+        currentLocation ?? MapSearchService.defaultCoordinate
+    }
+
+    /// True when `effectiveOrigin` is the Dallas fallback because location is denied or failed.
+    var isUsingFallbackLocation: Bool {
+        currentLocation == nil && (isDeniedOrRestricted || lastError != nil)
+    }
+
+    var fallbackMessage: String {
+        isDeniedOrRestricted
+            ? "Location is off, so drive times start from downtown Dallas. Enable location in Settings for accurate routes."
+            : "Couldn't get your location, so drive times start from downtown Dallas."
+    }
 
     override init() {
         super.init()
@@ -44,10 +66,13 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         guard let coord = locations.last?.coordinate else { return }
         Task { @MainActor in
             self.currentLocation = coord
+            self.lastError = nil
         }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Fallback handled gracefully by UI (defaults to user's region / DFW if simulator has no location)
+        Task { @MainActor in
+            self.lastError = error
+        }
     }
 }

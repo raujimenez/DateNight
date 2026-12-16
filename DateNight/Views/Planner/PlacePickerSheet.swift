@@ -16,192 +16,10 @@ enum PickerPresentationStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// Visual 5-star rating view used across Event Finder cards, Restaurant cards, and Map pin popups.
-struct StarRatingBadge: View {
-    let rating: Double?
-    let reviewCount: Int?
-    let coupleStars: Int?
-    let googleMapsURL: URL?
-
-    var body: some View {
-        if let rating {
-            HStack(spacing: 3) {
-                starsRow(for: rating)
-                Text(String(format: "%.1f", rating))
-                    .font(.caption.bold().monospacedDigit())
-                if let reviewCount {
-                    Text("(\(reviewCount))")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        } else if let coupleStars {
-            HStack(spacing: 3) {
-                starsRow(for: Double(coupleStars))
-                Text("Your Log")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(DateNightTheme.rose)
-            }
-        } else if let googleMapsURL {
-            Link(destination: googleMapsURL) {
-                HStack(spacing: 4) {
-                    HStack(spacing: 1.5) {
-                        ForEach(1...5, id: \.self) { _ in
-                            Image(systemName: "star")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(.orange.opacity(0.65))
-                        }
-                    }
-                    Text("Add Google Key for live ★")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    private func starsRow(for value: Double) -> some View {
-        HStack(spacing: 1.5) {
-            ForEach(1...5, id: \.self) { index in
-                let threshold = Double(index)
-                let symbol: String = {
-                    if value >= threshold - 0.2 {
-                        return "star.fill"
-                    } else if value >= threshold - 0.75 {
-                        return "star.leadinghalf.filled"
-                    } else {
-                        return "star"
-                    }
-                }()
-                Image(systemName: symbol)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.orange)
-            }
-        }
-    }
-}
-
-/// In-memory cache for rendered storefront / satellite thumbnails so scrolling stays 120fps.
-@MainActor
-final class PlaceThumbnailCache {
-    static let shared = PlaceThumbnailCache()
-    private let cache = NSCache<NSString, UIImage>()
-
-    func image(for key: String) -> UIImage? {
-        cache.object(forKey: key as NSString)
-    }
-
-    func store(_ image: UIImage, for key: String) {
-        cache.setObject(image, forKey: key as NSString)
-    }
-}
-
-/// Renders a real picture on every card:
-/// 1) Real Google Maps food/spot photo when a Google Places key is active;
-/// 2) Free Apple Look Around storefront photo when available;
-/// 3) Crisp aerial Satellite snapshot of the spot so no card is ever blank.
-struct PlaceThumbnailView: View {
-    let place: PlaceCandidate
-    var size: CGSize = CGSize(width: 76, height: 76)
-    var cornerRadius: CGFloat = 14
-
-    @State private var snapshotImage: UIImage?
-    @State private var isLoading = false
-
-    private var cacheKey: String {
-        "\(place.id)-\(Int(size.width))x\(Int(size.height))"
-    }
-
-    var body: some View {
-        Group {
-            if let photoURL = place.photoURL {
-                AsyncImage(url: photoURL) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                    default:
-                        fallbackSnapshotView
-                    }
-                }
-            } else {
-                fallbackSnapshotView
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
-        )
-    }
-
-    @ViewBuilder
-    private var fallbackSnapshotView: some View {
-        ZStack {
-            if let snapshotImage {
-                Image(uiImage: snapshotImage)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                DateNightTheme.rose.opacity(0.10)
-                if isLoading {
-                    ProgressView().controlSize(.mini)
-                } else {
-                    Image(systemName: "photo")
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .task(id: cacheKey) {
-            await loadFreeMapKitPhoto()
-        }
-    }
-
-    private func loadFreeMapKitPhoto() async {
-        if let cached = PlaceThumbnailCache.shared.image(for: cacheKey) {
-            snapshotImage = cached
-            return
-        }
-        isLoading = true
-        defer { isLoading = false }
-
-        // 1. Try real Apple Look Around street-level storefront photo (static UIImage, zero Metal overhead)
-        let coord = place.coordinate
-        let lookAroundRequest = MKLookAroundSceneRequest(coordinate: coord)
-        if let scene = try? await lookAroundRequest.scene {
-            let options = MKLookAroundSnapshotter.Options()
-            options.size = CGSize(width: size.width * 2, height: size.height * 2)
-            let snapshotter = MKLookAroundSnapshotter(scene: scene, options: options)
-            if let snap = try? await snapshotter.snapshot {
-                PlaceThumbnailCache.shared.store(snap.image, for: cacheKey)
-                snapshotImage = snap.image
-                return
-            }
-        }
-
-        if Task.isCancelled { return }
-
-        // 2. Guaranteed fallback: crisp close-up aerial Satellite photo of the venue/spot
-        let mapOptions = MKMapSnapshotter.Options()
-        mapOptions.region = MKCoordinateRegion(
-            center: coord,
-            latitudinalMeters: 160,
-            longitudinalMeters: 160
-        )
-        mapOptions.size = CGSize(width: size.width * 2, height: size.height * 2)
-        mapOptions.preferredConfiguration = MKHybridMapConfiguration()
-        let mapSnapper = MKMapSnapshotter(options: mapOptions)
-        if let snap = try? await mapSnapper.start() {
-            PlaceThumbnailCache.shared.store(snap.image, for: cacheKey)
-            snapshotImage = snap.image
-        }
-    }
-}
-
 struct PlacePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LocationManager.self) private var locationManager
-    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
+    @Environment(APIKeySettings.self) private var apiKeys
 
     let mode: PlacePickerMode
     let eventCoordinate: GeoCoordinate?
@@ -694,7 +512,7 @@ struct PlacePickerSheet: View {
                     .padding(.horizontal, 16)
                 }
 
-                if googlePlacesAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if apiKeys.googlePlacesAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     HStack(spacing: 8) {
                         Image(systemName: "star.circle.fill")
                             .foregroundStyle(.orange)
@@ -984,7 +802,7 @@ struct PlacePickerSheet: View {
                     event: eventGeo,
                     mode: proximityMode,
                     maxMiles: maxMiles,
-                    googlePlacesAPIKey: googlePlacesAPIKey
+                    googlePlacesAPIKey: apiKeys.googlePlacesAPIKey
                 )
             case .eventFinder:
                 let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -992,14 +810,14 @@ struct PlacePickerSheet: View {
                     results = await searchService.searchMixedEvents(
                         near: center,
                         radiusMiles: 15,
-                        googlePlacesAPIKey: googlePlacesAPIKey
+                        googlePlacesAPIKey: apiKeys.googlePlacesAPIKey
                     )
                 } else {
                     results = try await searchService.searchPlaces(
                         query: trimmed,
                         near: center,
                         radiusMiles: 15,
-                        googlePlacesAPIKey: googlePlacesAPIKey
+                        googlePlacesAPIKey: apiKeys.googlePlacesAPIKey
                     )
                 }
             case .amcTheaterFinder:
@@ -1007,7 +825,7 @@ struct PlacePickerSheet: View {
                     query: query.isEmpty ? "AMC" : query,
                     near: center,
                     radiusMiles: 25,
-                    googlePlacesAPIKey: googlePlacesAPIKey
+                    googlePlacesAPIKey: apiKeys.googlePlacesAPIKey
                 )
             }
         } catch {

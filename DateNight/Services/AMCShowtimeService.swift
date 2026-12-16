@@ -1,0 +1,105 @@
+import Foundation
+import UIKit
+
+struct MovieShowing: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let format: String?
+    let times: [String]
+}
+
+/// Fetches live theater showtimes via SerpApi (Google Showtimes) when a free API key is configured.
+@MainActor
+final class AMCShowtimeService {
+    func fetchShowtimes(theaterName: String, address: String, serpAPIKey: String) async -> [MovieShowing] {
+        let key = serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else { return [] }
+
+        let query = "\(theaterName) showtimes"
+        var comps = URLComponents(string: "https://serpapi.com/search.json")
+        comps?.queryItems = [
+            URLQueryItem(name: "engine", value: "google"),
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "location", value: address.isEmpty ? "Dallas, Texas" : address),
+            URLQueryItem(name: "api_key", value: key)
+        ]
+        guard let url = comps?.url else { return [] }
+
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              let http = response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let showtimesArray = json["showtimes"] as? [[String: Any]] else {
+            return []
+        }
+
+        // Pull today's movies from the first day entry
+        guard let firstDay = showtimesArray.first,
+              let movies = firstDay["movies"] as? [[String: Any]] else {
+            return []
+        }
+
+        return movies.compactMap { movie in
+            guard let name = movie["name"] as? String else { return nil }
+            let showingGroups = movie["showing"] as? [[String: Any]] ?? []
+            var allTimes: [String] = []
+            var detectedFormat: String?
+            for group in showingGroups {
+                if detectedFormat == nil, let type = group["type"] as? String, !type.isEmpty {
+                    detectedFormat = type
+                }
+                if let times = group["time"] as? [String] {
+                    allTimes.append(contentsOf: times)
+                }
+            }
+            guard !allTimes.isEmpty else { return nil }
+            return MovieShowing(
+                id: "\(name)-\(allTimes.joined(separator: ","))",
+                title: name,
+                format: detectedFormat,
+                times: allTimes
+            )
+        }
+    }
+
+    /// Parses a showtime string like "7:15pm" or "19:30" into a `Date` on the selected day.
+    static func parseShowtime(_ raw: String, on day: Date) -> Date? {
+        let cleaned = raw
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: " ", with: "")
+            .uppercased()
+
+        let formats = ["h:mma", "hh:mma", "H:mm", "ha"]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+
+        for fmt in formats {
+            formatter.dateFormat = fmt
+            if let parsed = formatter.date(from: cleaned) {
+                let cal = Calendar.current
+                let timeParts = cal.dateComponents([.hour, .minute], from: parsed)
+                return cal.date(
+                    bySettingHour: timeParts.hour ?? 19,
+                    minute: timeParts.minute ?? 0,
+                    second: 0,
+                    of: day
+                )
+            }
+        }
+        return nil
+    }
+}
+
+/// Opens the AMC app if installed, otherwise the AMC movies web page.
+@MainActor
+enum AMCLauncher {
+    static func open() {
+        let appScheme = URL(string: "amctheatres://")!
+        let webFallback = URL(string: "https://www.amctheatres.com/movies")!
+        if UIApplication.shared.canOpenURL(appScheme) {
+            UIApplication.shared.open(appScheme)
+        } else {
+            UIApplication.shared.open(webFallback)
+        }
+    }
+}

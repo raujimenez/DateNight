@@ -30,8 +30,7 @@ struct DatePlannerView: View {
     @Query(sort: \DatePlan.scheduledDate, order: .reverse) private var savedPlans: [DatePlan]
 
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
-    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
-    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+    @Environment(APIKeySettings.self) private var apiKeys
 
     @State private var nightMode: NightMode = .dateNight
     @State private var order: DateOrder = .dinnerThenEvent
@@ -125,6 +124,8 @@ struct DatePlannerView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        LocationFallbackBanner()
+
                         // 1. Clean Mode Pill Switcher
                         modePillRow
 
@@ -241,7 +242,7 @@ struct DatePlannerView: View {
             }
             .sheet(isPresented: $showMapSheet) {
                 RouteMapView(
-                    origin: locationManager.currentLocation ?? MapSearchService.defaultCoordinate,
+                    origin: locationManager.effectiveOrigin,
                     dinner: selectedDinner,
                     event: selectedEvent,
                     order: order,
@@ -510,7 +511,7 @@ struct DatePlannerView: View {
                         }
 
                         HStack(spacing: 14) {
-                            Button("Open AMC App") { openAMCApp() }
+                            Button("Open AMC App") { AMCLauncher.open() }
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(DateNightTheme.crimson)
                             if let theater = selectedEvent {
@@ -797,7 +798,7 @@ struct DatePlannerView: View {
         isSpinningDinner = true
         defer { isSpinningDinner = false }
 
-        let center = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
+        let center = locationManager.effectiveOrigin
         let originGeo = locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
         let eventGeo = selectedEvent?.geoCoordinate ?? originGeo
 
@@ -807,7 +808,7 @@ struct DatePlannerView: View {
             event: eventGeo,
             mode: proximityMode,
             maxMiles: maxMiles,
-            googlePlacesAPIKey: googlePlacesAPIKey
+            googlePlacesAPIKey: apiKeys.googlePlacesAPIKey
         ), !spots.isEmpty {
             let candidates = spots.map { place -> RandomizerCandidate in
                 let rev = reviews.first { $0.placeId == place.id || $0.placeName.caseInsensitiveCompare(place.name) == .orderedSame }
@@ -866,7 +867,7 @@ struct DatePlannerView: View {
 
     private func loadLiveShowtimes() async {
         guard let theater = selectedEvent else { return }
-        guard !serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard !apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             liveShowings = []
             return
         }
@@ -875,33 +876,24 @@ struct DatePlannerView: View {
         liveShowings = await showtimeService.fetchShowtimes(
             theaterName: theater.name,
             address: theater.address,
-            serpAPIKey: serpAPIKey
+            serpAPIKey: apiKeys.serpAPIKey
         )
     }
 
-    private func openAMCApp() {
-        let appScheme = URL(string: "amctheatres://")!
-        let webFallback = URL(string: "https://www.amctheatres.com/movies")!
-        if UIApplication.shared.canOpenURL(appScheme) {
-            UIApplication.shared.open(appScheme)
-        } else {
-            UIApplication.shared.open(webFallback)
-        }
+    private func recalculateRoutes() async {
+        let legs = await searchService.drivingLegs(
+            from: locationManager.effectiveOrigin,
+            first: orderedStops.first?.coordinate,
+            second: orderedStops.second?.coordinate
+        )
+        applyLegs(legs)
     }
 
-    private func recalculateRoutes() async {
-        let origin = locationManager.currentLocation ?? MapSearchService.defaultCoordinate
-        if let first = orderedStops.first?.coordinate {
-            let res1 = await searchService.drivingRoute(from: origin, to: first)
-            leg1Route = res1.route
-            driveToFirstMinutes = res1.minutes
-
-            if let second = orderedStops.second?.coordinate {
-                let res2 = await searchService.drivingRoute(from: first, to: second)
-                leg2Route = res2.route
-                driveBetweenMinutes = res2.minutes
-            }
-        }
+    private func applyLegs(_ legs: DrivingLegs) {
+        if let r = legs.leg1Route { leg1Route = r }
+        if let m = legs.driveToFirstMinutes { driveToFirstMinutes = m }
+        if let r = legs.leg2Route { leg2Route = r }
+        if let m = legs.driveBetweenMinutes { driveBetweenMinutes = m }
     }
 
     private func exportToCalendar() async {
@@ -988,82 +980,5 @@ struct DatePlannerView: View {
             )
         }
         Task { await recalculateRoutes() }
-    }
-}
-
-struct SavedDatePlansSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    let plans: [DatePlan]
-    let onLoad: (DatePlan) -> Void
-    let onDelete: (DatePlan) -> Void
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                DateNightBackdrop()
-
-                if plans.isEmpty {
-                    ContentUnavailableView(
-                        "No Saved Dates",
-                        systemImage: "bookmark",
-                        description: Text("Save a date from the ••• menu and it'll appear here.")
-                    )
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(plans) { plan in
-                                Button { onLoad(plan) } label: {
-                                    GlassCard {
-                                        VStack(alignment: .leading, spacing: 6) {
-                                            HStack {
-                                                Text(plan.scheduledDate.formatted(date: .abbreviated, time: .shortened))
-                                                    .font(.caption.weight(.semibold))
-                                                    .foregroundStyle(DateNightTheme.rose)
-                                                Spacer()
-                                                Text(plan.order.rawValue)
-                                                    .font(.caption2.weight(.medium))
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                            Text(plan.title)
-                                                .font(.headline.weight(.semibold))
-                                                .foregroundStyle(.primary)
-                                            if !plan.dinnerAddress.isEmpty {
-                                                Text(plan.dinnerAddress)
-                                                    .font(.caption)
-                                                    .foregroundStyle(.secondary)
-                                                    .lineLimit(1)
-                                            }
-                                            HStack {
-                                                Text("Tap to load")
-                                                    .font(.caption2.weight(.semibold))
-                                                    .foregroundStyle(DateNightTheme.indigo)
-                                                Spacer()
-                                                Button(role: .destructive) {
-                                                    onDelete(plan)
-                                                } label: {
-                                                    Image(systemName: "trash")
-                                                        .font(.caption)
-                                                }
-                                            }
-                                            .padding(.top, 2)
-                                        }
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(18)
-                    }
-                }
-            }
-            .navigationTitle("Saved Dates")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
     }
 }
