@@ -22,7 +22,7 @@ enum MovieStep: Int, CaseIterable, Identifiable {
 
     var headline: String {
         switch self {
-        case .movie: return "Pick a theater & vm.anchorTime"
+        case .movie: return "Pick a theater & showtime"
         case .food: return "Grab a quick local bite?"
         case .schedule: return "Movie night is locked in."
         }

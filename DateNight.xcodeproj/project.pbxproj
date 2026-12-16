@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */; };
+		A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */; };
 		A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */; };
 		A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48358464875E17CD2E8D144 /* APIKeyField.swift */; };
 		A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000100000000000001000 /* PlaceThumbnailViews.swift */; };
@@ -35,6 +37,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryCardView.swift; sourceTree = "<group>"; };
+		B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveByHeaderView.swift; sourceTree = "<group>"; };
 		B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryViewModel.swift; sourceTree = "<group>"; };
 		B48358464875E17CD2E8D144 /* APIKeyField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKeyField.swift; sourceTree = "<group>"; };
 		B30000100000000000001000 /* PlaceThumbnailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceThumbnailViews.swift; sourceTree = "<group>"; };
@@ -146,6 +150,8 @@
 			isa = PBXGroup;
 			children = (
 				B10000090000000000000009 /* DatePlannerView.swift */,
+				B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */,
+				B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */,
 				B30000100000000000001000 /* PlaceThumbnailViews.swift */,
 				B30000000000000000000000 /* SavedDatePlansSheet.swift */,
 				B10000100000000000000010 /* PlacePickerSheet.swift */,
@@ -253,6 +259,8 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */,
+				A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */,
 				A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */,
 				A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */,
 				A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */,
