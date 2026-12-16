@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4390761295A525FD4C47169 /* MovieStepSections.swift */; };
 		A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */; };
 		A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */; };
 		A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */; };
@@ -37,6 +38,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B4390761295A525FD4C47169 /* MovieStepSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieStepSections.swift; sourceTree = "<group>"; };
 		B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryCardView.swift; sourceTree = "<group>"; };
 		B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveByHeaderView.swift; sourceTree = "<group>"; };
 		B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryViewModel.swift; sourceTree = "<group>"; };
@@ -164,6 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000120000000000000012 /* AMCMovieDateView.swift */,
+				B4390761295A525FD4C47169 /* MovieStepSections.swift */,
 			);
 			path = MovieMode;
 			sourceTree = "<group>";
@@ -259,6 +262,7 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */,
 				A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */,
 				A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */,
 				A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */,
