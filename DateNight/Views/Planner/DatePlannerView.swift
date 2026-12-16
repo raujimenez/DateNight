@@ -32,34 +32,26 @@ struct DatePlannerView: View {
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
     @Environment(APIKeySettings.self) private var apiKeys
 
-    @State private var nightMode: NightMode = .dateNight
-    @State private var order: DateOrder = .dinnerThenEvent
-    @State private var anchor: ScheduleAnchor = .eventStart
-    @State private var anchorTime: Date = Calendar.current.date(bySettingHour: 19, minute: 30, second: 0, of: Date()) ?? Date()
-    @State private var dinnerDuration: Int = 75
-    @State private var eventDuration: Int = 120
-    @State private var bufferMinutes: Int = 15
     @State private var proximityMode: DiningProximityMode = .alongTheWay
     @State private var maxMiles: Double = 4.0
 
-    @State private var selectedEvent: PlaceCandidate?
-    @State private var selectedDinner: PlaceCandidate?
-    @State private var selectedMovieTitle: String = ""
-    @State private var selectedShowtimeLabel: String = ""
 
-    @State private var driveToFirstMinutes: Int = 15
-    @State private var driveBetweenMinutes: Int = 10
-    @State private var leg1Route: MKRoute?
-    @State private var leg2Route: MKRoute?
 
     @State private var isSpinningDinner = false
     @State private var skippedSpinIds: Set<String> = []
 
-    @State private var liveShowings: [MovieShowing] = []
-    @State private var isLoadingShowtimes = false
     @State private var liveBrowserURL: URL?
 
     // Tap-to-edit sheets
+    @State private var vm = ItineraryViewModel(
+        anchorTime: Calendar.current.date(bySettingHour: 19, minute: 30, second: 0, of: Date()) ?? Date(),
+        dinnerDuration: 75,
+        eventDuration: 120,
+        bufferMinutes: 15,
+        driveBetweenMinutes: 10,
+        defaultDinnerName: "Dinner"
+    )
+
     @State private var showEventPicker = false
     @State private var showDinnerPicker = false
     @State private var showMapSheet = false
@@ -69,48 +61,16 @@ struct DatePlannerView: View {
     @State private var showSavedConfirmation = false
 
     private let searchService = MapSearchService()
-    private let showtimeService = AMCShowtimeService()
     private let calendarService = CalendarService()
     private let quickShowtimeSlots = ["5:15 PM", "6:00 PM", "6:45 PM", "7:15 PM", "7:45 PM", "8:30 PM"]
 
     private var accentColor: Color {
-        nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.rose
-    }
-
-    private var eventDisplayName: String {
-        if nightMode == .amcMovie && !selectedMovieTitle.isEmpty {
-            return "\(selectedMovieTitle) @ \(selectedEvent?.name ?? "AMC")"
-        }
-        return selectedEvent?.name ?? (nightMode == .amcMovie ? "AMC Movie" : "Event")
-    }
-
-    private var computedTimeline: ComputedTimeline {
-        TimelineEngine.compute(
-            TimelineInput(
-                order: order,
-                anchor: anchor,
-                anchorTime: anchorTime,
-                dinnerDurationMinutes: dinnerDuration,
-                eventDurationMinutes: eventDuration,
-                bufferMinutes: bufferMinutes,
-                driveToFirstStopMinutes: driveToFirstMinutes,
-                driveBetweenStopsMinutes: driveBetweenMinutes,
-                dinnerName: selectedDinner?.name ?? "Dinner",
-                eventName: eventDisplayName
-            )
-        )
-    }
-
-    private var orderedStops: (first: PlaceCandidate?, second: PlaceCandidate?) {
-        switch order {
-        case .dinnerThenEvent: return (selectedDinner, selectedEvent)
-        case .eventThenDinner: return (selectedEvent, selectedDinner)
-        }
+        vm.nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.rose
     }
 
     private var shareSummary: String {
-        let header = "\(nightMode.rawValue) (\(order.rawValue))"
-        let lines = computedTimeline.steps.map { step in
+        let header = "\(vm.nightMode.rawValue) (\(vm.order.rawValue))"
+        let lines = vm.timeline.steps.map { step in
             let t = step.startTime.formatted(date: .omitted, time: .shortened)
             return "• \(t) — \(step.title) (\(step.subtitle))"
         }
@@ -187,22 +147,22 @@ struct DatePlannerView: View {
                     .foregroundStyle(accentColor)
                 }
             }
-            .onChange(of: nightMode) { _, newMode in
+            .onChange(of: vm.nightMode) { _, newMode in
                 withAnimation(.snappy) {
                     if newMode == .amcMovie {
-                        dinnerDuration = 50
-                        eventDuration = 135
-                        anchor = .eventStart
-                        if let fav = favoriteTheaters.first, selectedEvent?.category != "AMC" {
+                        vm.dinnerDuration = 50
+                        vm.eventDuration = 135
+                        vm.anchor = .eventStart
+                        if let fav = favoriteTheaters.first, vm.selectedEvent?.category != "AMC" {
                             selectFavoriteAMC(fav)
                         }
                     } else {
-                        dinnerDuration = 75
-                        eventDuration = 120
+                        vm.dinnerDuration = 75
+                        vm.eventDuration = 120
                     }
                 }
             }
-            .onChange(of: order) { _, _ in
+            .onChange(of: vm.order) { _, _ in
                 Task { await recalculateRoutes() }
             }
             .sheet(isPresented: $showTimeEditorSheet) {
@@ -211,17 +171,17 @@ struct DatePlannerView: View {
             }
             .sheet(isPresented: $showEventPicker) {
                 PlacePickerSheet(
-                    mode: nightMode == .amcMovie ? .amcTheaterFinder : .eventFinder,
+                    mode: vm.nightMode == .amcMovie ? .amcTheaterFinder : .eventFinder,
                     eventCoordinate: nil,
                     proximityMode: proximityMode,
                     maxMiles: maxMiles,
                     reviews: reviews
                 ) { picked in
-                    selectedEvent = picked
-                    selectedMovieTitle = ""
+                    vm.selectedEvent = picked
+                    vm.movieTitle = ""
                     Task {
                         await recalculateRoutes()
-                        if nightMode == .amcMovie {
+                        if vm.nightMode == .amcMovie {
                             await loadLiveShowtimes()
                         }
                     }
@@ -230,33 +190,33 @@ struct DatePlannerView: View {
             .sheet(isPresented: $showDinnerPicker) {
                 PlacePickerSheet(
                     mode: .diningRandomizer,
-                    eventCoordinate: selectedEvent?.geoCoordinate,
-                    eventName: selectedEvent?.name,
+                    eventCoordinate: vm.selectedEvent?.geoCoordinate,
+                    eventName: vm.selectedEvent?.name,
                     proximityMode: proximityMode,
                     maxMiles: maxMiles,
                     reviews: reviews
                 ) { picked in
-                    selectedDinner = picked
+                    vm.selectedDinner = picked
                     Task { await recalculateRoutes() }
                 }
             }
             .sheet(isPresented: $showMapSheet) {
                 RouteMapView(
                     origin: locationManager.effectiveOrigin,
-                    dinner: selectedDinner,
-                    event: selectedEvent,
-                    order: order,
-                    leg1Route: leg1Route,
-                    leg2Route: leg2Route,
+                    dinner: vm.selectedDinner,
+                    event: vm.selectedEvent,
+                    order: vm.order,
+                    leg1Route: vm.leg1Route,
+                    leg2Route: vm.leg2Route,
                     onUpdateDinnerPin: { newCoord in
-                        if let current = selectedDinner {
-                            selectedDinner = current.withCustomParkingPin(newCoord)
+                        if let current = vm.selectedDinner {
+                            vm.selectedDinner = current.withCustomParkingPin(newCoord)
                             Task { await recalculateRoutes() }
                         }
                     },
                     onUpdateEventPin: { newCoord in
-                        if let current = selectedEvent {
-                            selectedEvent = current.withCustomParkingPin(newCoord)
+                        if let current = vm.selectedEvent {
+                            vm.selectedEvent = current.withCustomParkingPin(newCoord)
                             Task { await recalculateRoutes() }
                         }
                     }
@@ -303,10 +263,10 @@ struct DatePlannerView: View {
     private var modePillRow: some View {
         HStack(spacing: 8) {
             ForEach(NightMode.allCases) { m in
-                let isSelected = nightMode == m
+                let isSelected = vm.nightMode == m
                 let pillColor = m == .amcMovie ? DateNightTheme.crimson : DateNightTheme.rose
                 Button {
-                    withAnimation(.snappy) { nightMode = m }
+                    withAnimation(.snappy) { vm.nightMode = m }
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: m == .amcMovie ? "film" : "sparkles")
@@ -344,7 +304,7 @@ struct DatePlannerView: View {
                     Spacer()
 
                     HStack(spacing: 4) {
-                        Text(anchorTime.formatted(date: .abbreviated, time: .shortened))
+                        Text(vm.anchorTime.formatted(date: .abbreviated, time: .shortened))
                         Image(systemName: "pencil")
                             .font(.caption2)
                     }
@@ -356,18 +316,18 @@ struct DatePlannerView: View {
                     .overlay(Capsule().strokeBorder(DateNightTheme.border(scheme), lineWidth: 1))
                 }
 
-                Text(computedTimeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
+                Text(vm.timeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
                     .font(.system(size: 46, weight: .bold, design: .serif))
                     .foregroundStyle(.primary)
                     .monospacedDigit()
 
                 HStack(spacing: 8) {
-                    Label("\(driveToFirstMinutes + driveBetweenMinutes) min drive", systemImage: "car.fill")
+                    Label("\(vm.driveToFirstMinutes + vm.driveBetweenMinutes) min drive", systemImage: "car.fill")
                         .foregroundStyle(DateNightTheme.indigo)
                     Text("·").foregroundStyle(.tertiary)
-                    Text("Ends \(computedTimeline.finishAt.formatted(date: .omitted, time: .shortened))")
+                    Text("Ends \(vm.timeline.finishAt.formatted(date: .omitted, time: .shortened))")
                         .foregroundStyle(.secondary)
-                    if let dinner = selectedDinner {
+                    if let dinner = vm.selectedDinner {
                         Text("·").foregroundStyle(.tertiary)
                         Text(dinner.estimatedCostForTwo)
                             .fontWeight(.semibold)
@@ -395,11 +355,11 @@ struct DatePlannerView: View {
                     Spacer()
                     Button {
                         withAnimation(.snappy) {
-                            order = (order == .dinnerThenEvent) ? .eventThenDinner : .dinnerThenEvent
+                            vm.order = (vm.order == .dinnerThenEvent) ? .eventThenDinner : .dinnerThenEvent
                         }
                     } label: {
                         HStack(spacing: 5) {
-                            Text(order.rawValue)
+                            Text(vm.order.rawValue)
                             Image(systemName: "arrow.up.arrow.down")
                                 .font(.caption2.bold())
                         }
@@ -417,19 +377,19 @@ struct DatePlannerView: View {
                     Button { showEventPicker = true } label: {
                         HStack(spacing: 14) {
                             IconMedallion(
-                                systemName: nightMode == .amcMovie ? "film.fill" : "sparkles",
-                                colors: [nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo]
+                                systemName: vm.nightMode == .amcMovie ? "film.fill" : "sparkles",
+                                colors: [vm.nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo]
                             )
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(nightMode == .amcMovie ? "AMC THEATER" : "ACTIVITY")
+                                Text(vm.nightMode == .amcMovie ? "AMC THEATER" : "ACTIVITY")
                                     .font(.caption2.weight(.bold))
                                     .tracking(0.6)
                                     .foregroundStyle(.secondary)
-                                Text(selectedEvent?.name ?? (nightMode == .amcMovie ? "Tap to pick AMC" : "Tap to choose event"))
+                                Text(vm.selectedEvent?.name ?? (vm.nightMode == .amcMovie ? "Tap to pick AMC" : "Tap to choose event"))
                                     .font(.body.weight(.semibold))
                                     .foregroundStyle(.primary)
                                     .lineLimit(1)
-                                if let event = selectedEvent {
+                                if let event = vm.selectedEvent {
                                     Text(event.address)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -447,7 +407,7 @@ struct DatePlannerView: View {
                     .buttonStyle(.plain)
 
                     // AMC Favorites & Showtimes inline when AMC Movie mode is active
-                    if nightMode == .amcMovie {
+                    if vm.nightMode == .amcMovie {
                         if !favoriteTheaters.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 6) {
@@ -466,20 +426,20 @@ struct DatePlannerView: View {
                             }
                         }
 
-                        if isLoadingShowtimes {
+                        if vm.isLoadingShowtimes {
                             HStack(spacing: 8) {
                                 ProgressView().controlSize(.mini)
                                 Text("Loading showtimes...").font(.caption).foregroundStyle(.secondary)
                             }
-                        } else if !liveShowings.isEmpty {
+                        } else if !vm.liveShowings.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
-                                    ForEach(liveShowings.prefix(8)) { showing in
+                                    ForEach(vm.liveShowings.prefix(8)) { showing in
                                         VStack(alignment: .leading, spacing: 5) {
                                             Text(showing.title).font(.caption.weight(.semibold)).lineLimit(1)
                                             HStack(spacing: 4) {
                                                 ForEach(showing.times.prefix(3), id: \.self) { t in
-                                                    let picked = selectedMovieTitle == showing.title && selectedShowtimeLabel == t
+                                                    let picked = vm.movieTitle == showing.title && vm.showtimeLabel == t
                                                     Button(t) { selectShowtime(movie: showing.title, label: t) }
                                                         .font(.caption2.weight(.semibold).monospacedDigit())
                                                         .padding(.horizontal, 8)
@@ -498,8 +458,8 @@ struct DatePlannerView: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 6) {
                                     ForEach(quickShowtimeSlots, id: \.self) { slot in
-                                        let picked = selectedShowtimeLabel == slot
-                                        Button(slot) { selectShowtime(movie: selectedEvent?.name ?? "AMC Movie", label: slot) }
+                                        let picked = vm.showtimeLabel == slot
+                                        Button(slot) { selectShowtime(movie: vm.selectedEvent?.name ?? "AMC Movie", label: slot) }
                                             .font(.caption2.weight(.semibold).monospacedDigit())
                                             .padding(.horizontal, 10)
                                             .padding(.vertical, 6)
@@ -514,7 +474,7 @@ struct DatePlannerView: View {
                             Button("Open AMC App") { AMCLauncher.open() }
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(DateNightTheme.crimson)
-                            if let theater = selectedEvent {
+                            if let theater = vm.selectedEvent {
                                 Button("Live Times") {
                                     let q = "\(theater.name) showtimes today".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "AMC+showtimes"
                                     liveBrowserURL = URL(string: "https://www.google.com/search?q=\(q)")
@@ -554,7 +514,7 @@ struct DatePlannerView: View {
                     HStack(spacing: 14) {
                         Button { showDinnerPicker = true } label: {
                             HStack(spacing: 14) {
-                                if let dinner = selectedDinner {
+                                if let dinner = vm.selectedDinner {
                                     PlaceThumbnailView(place: dinner, size: CGSize(width: 44, height: 44), cornerRadius: 11)
                                 } else {
                                     IconMedallion(systemName: "fork.knife", colors: [DateNightTheme.ochre])
@@ -565,11 +525,11 @@ struct DatePlannerView: View {
                                         .font(.caption2.weight(.bold))
                                         .tracking(0.6)
                                         .foregroundStyle(.secondary)
-                                    Text(selectedDinner?.name ?? "Tap to pick or spin")
+                                    Text(vm.selectedDinner?.name ?? "Tap to pick or spin")
                                         .font(.body.weight(.semibold))
                                         .foregroundStyle(.primary)
                                         .lineLimit(1)
-                                    if let dinner = selectedDinner {
+                                    if let dinner = vm.selectedDinner {
                                         Text("\(dinner.estimatedCostForTwo) · \(dinner.address)")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
@@ -652,14 +612,14 @@ struct DatePlannerView: View {
             Button { showTimeEditorSheet = true } label: {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 0) {
-                        if let warning = computedTimeline.warning {
+                        if let warning = vm.timeline.warning {
                             Label(warning, systemImage: "exclamationmark.triangle.fill")
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(DateNightTheme.ochre)
                                 .padding(.bottom, 12)
                         }
 
-                        ForEach(Array(computedTimeline.steps.enumerated()), id: \.element.id) { index, step in
+                        ForEach(Array(vm.timeline.steps.enumerated()), id: \.element.id) { index, step in
                             HStack(alignment: .top, spacing: 12) {
                                 Text(step.startTime.formatted(date: .omitted, time: .shortened))
                                     .font(.caption.weight(.semibold).monospacedDigit())
@@ -672,7 +632,7 @@ struct DatePlannerView: View {
                                         .fill(colorForStep(step.kind))
                                         .frame(width: 8, height: 8)
                                         .padding(.top, 5)
-                                    if index < computedTimeline.steps.count - 1 {
+                                    if index < vm.timeline.steps.count - 1 {
                                         Rectangle()
                                             .fill(DateNightTheme.border(scheme))
                                             .frame(width: 1.5)
@@ -689,7 +649,7 @@ struct DatePlannerView: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                .padding(.bottom, index < computedTimeline.steps.count - 1 ? 12 : 0)
+                                .padding(.bottom, index < vm.timeline.steps.count - 1 ? 12 : 0)
 
                                 Spacer()
                             }
@@ -708,12 +668,12 @@ struct DatePlannerView: View {
         HStack(spacing: 10) {
             Menu {
                 Button {
-                    PlaceCandidate.openMultiStopInAppleMaps(first: orderedStops.first, second: orderedStops.second)
+                    PlaceCandidate.openMultiStopInAppleMaps(first: vm.orderedStops.first, second: vm.orderedStops.second)
                 } label: {
                     Label("Apple Maps (Both Stops)", systemImage: "car.fill")
                 }
                 Button {
-                    PlaceCandidate.openMultiStopInGoogleMaps(first: orderedStops.first, second: orderedStops.second)
+                    PlaceCandidate.openMultiStopInGoogleMaps(first: vm.orderedStops.first, second: vm.orderedStops.second)
                 } label: {
                     Label("Google Maps (Both Stops)", systemImage: "map.fill")
                 }
@@ -725,8 +685,8 @@ struct DatePlannerView: View {
                     .padding(.vertical, 15)
                     .background(accentColor, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
             }
-            .disabled(selectedDinner == nil && selectedEvent == nil)
-            .opacity((selectedDinner == nil && selectedEvent == nil) ? 0.45 : 1)
+            .disabled(vm.selectedDinner == nil && vm.selectedEvent == nil)
+            .opacity((vm.selectedDinner == nil && vm.selectedEvent == nil) ? 0.45 : 1)
 
             Button { showMapSheet = true } label: {
                 Label("Parking", systemImage: "binoculars.fill")
@@ -741,8 +701,8 @@ struct DatePlannerView: View {
                     )
             }
             .buttonStyle(.plain)
-            .disabled(selectedDinner == nil && selectedEvent == nil)
-            .opacity((selectedDinner == nil && selectedEvent == nil) ? 0.45 : 1)
+            .disabled(vm.selectedDinner == nil && vm.selectedEvent == nil)
+            .opacity((vm.selectedDinner == nil && vm.selectedEvent == nil) ? 0.45 : 1)
         }
     }
 
@@ -752,7 +712,7 @@ struct DatePlannerView: View {
         NavigationStack {
             Form {
                 Section("Anchor Time") {
-                    Picker("Anchor On", selection: $anchor) {
+                    Picker("Anchor On", selection: $vm.anchor) {
                         ForEach(ScheduleAnchor.allCases) { item in
                             Text(item.rawValue).tag(item)
                         }
@@ -760,16 +720,16 @@ struct DatePlannerView: View {
                     .pickerStyle(.segmented)
 
                     DatePicker(
-                        anchor == .eventStart ? "Event / Showtime" : "Leave Home",
-                        selection: $anchorTime,
+                        vm.anchor == .eventStart ? "Event / Showtime" : "Leave Home",
+                        selection: $vm.anchorTime,
                         displayedComponents: [.date, .hourAndMinute]
                     )
                 }
 
                 Section("Durations & Cushion") {
-                    Stepper("Dinner: \(dinnerDuration) min", value: $dinnerDuration, in: 30...150, step: 15)
-                    Stepper("Parking buffer: \(bufferMinutes) min", value: $bufferMinutes, in: 0...45, step: 5)
-                    Stepper("Event length: \(eventDuration) min", value: $eventDuration, in: 45...240, step: 15)
+                    Stepper("Dinner: \(vm.dinnerDuration) min", value: $vm.dinnerDuration, in: 30...150, step: 15)
+                    Stepper("Parking buffer: \(vm.bufferMinutes) min", value: $vm.bufferMinutes, in: 0...45, step: 5)
+                    Stepper("Event length: \(vm.eventDuration) min", value: $vm.eventDuration, in: 45...240, step: 15)
                 }
             }
             .navigationTitle("Edit Timing")
@@ -790,7 +750,7 @@ struct DatePlannerView: View {
         case .depart: return DateNightTheme.sage
         case .dinner: return DateNightTheme.ochre
         case .drive, .buffer: return accentColor
-        case .event: return nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo
+        case .event: return vm.nightMode == .amcMovie ? DateNightTheme.crimson : DateNightTheme.indigo
         }
     }
 
@@ -800,7 +760,7 @@ struct DatePlannerView: View {
 
         let center = locationManager.effectiveOrigin
         let originGeo = locationManager.currentGeoCoordinate ?? GeoCoordinate(latitude: center.latitude, longitude: center.longitude)
-        let eventGeo = selectedEvent?.geoCoordinate ?? originGeo
+        let eventGeo = vm.selectedEvent?.geoCoordinate ?? originGeo
 
         if let spots = try? await searchService.searchDining(
             query: "restaurant",
@@ -831,14 +791,14 @@ struct DatePlannerView: View {
 
             if let pick, let match = spots.first(where: { $0.id == pick.id }) {
                 skippedSpinIds.insert(match.id)
-                withAnimation(.snappy) { selectedDinner = match }
+                withAnimation(.snappy) { vm.selectedDinner = match }
                 await recalculateRoutes()
             }
         }
     }
 
     private func selectFavoriteAMC(_ fav: FavoriteTheater) {
-        selectedEvent = PlaceCandidate(
+        vm.selectedEvent = PlaceCandidate(
             id: fav.id.uuidString,
             name: fav.name,
             category: "AMC",
@@ -858,51 +818,28 @@ struct DatePlannerView: View {
     }
 
     private func selectShowtime(movie: String, label: String) {
-        selectedMovieTitle = movie
-        selectedShowtimeLabel = label
-        if let parsed = AMCShowtimeService.parseShowtime(label, on: anchorTime) {
-            anchorTime = parsed
+        vm.movieTitle = movie
+        vm.showtimeLabel = label
+        if let parsed = AMCShowtimeService.parseShowtime(label, on: vm.anchorTime) {
+            vm.anchorTime = parsed
         }
     }
 
     private func loadLiveShowtimes() async {
-        guard let theater = selectedEvent else { return }
-        guard !apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            liveShowings = []
-            return
-        }
-        isLoadingShowtimes = true
-        defer { isLoadingShowtimes = false }
-        liveShowings = await showtimeService.fetchShowtimes(
-            theaterName: theater.name,
-            address: theater.address,
-            serpAPIKey: apiKeys.serpAPIKey
-        )
+        await vm.loadLiveShowtimes(serpAPIKey: apiKeys.serpAPIKey)
     }
 
     private func recalculateRoutes() async {
-        let legs = await searchService.drivingLegs(
-            from: locationManager.effectiveOrigin,
-            first: orderedStops.first?.coordinate,
-            second: orderedStops.second?.coordinate
-        )
-        applyLegs(legs)
-    }
-
-    private func applyLegs(_ legs: DrivingLegs) {
-        if let r = legs.leg1Route { leg1Route = r }
-        if let m = legs.driveToFirstMinutes { driveToFirstMinutes = m }
-        if let r = legs.leg2Route { leg2Route = r }
-        if let m = legs.driveBetweenMinutes { driveBetweenMinutes = m }
+        await vm.recalculateRoutes(from: locationManager.effectiveOrigin)
     }
 
     private func exportToCalendar() async {
-        let title = "\(selectedDinner?.name ?? "Dinner") + \(eventDisplayName)"
-        let location = selectedEvent?.address ?? selectedDinner?.address ?? ""
+        let title = "\(vm.selectedDinner?.name ?? "Dinner") + \(vm.eventDisplayName)"
+        let location = vm.selectedEvent?.address ?? vm.selectedDinner?.address ?? ""
         do {
             try await calendarService.addDateToCalendar(
                 title: title,
-                timeline: computedTimeline,
+                timeline: vm.timeline,
                 location: location
             )
             calendarAlertMessage = "Added to Apple Calendar!"
@@ -913,44 +850,44 @@ struct DatePlannerView: View {
 
     private func saveDatePlan() {
         let plan = DatePlan(
-            title: "\(selectedDinner?.name ?? "Dinner") & \(eventDisplayName)",
-            scheduledDate: anchorTime,
-            order: order,
-            anchor: anchor,
-            isMovieDate: nightMode == .amcMovie,
-            dinnerName: selectedDinner?.name ?? "",
-            dinnerAddress: selectedDinner?.address ?? "",
-            dinnerLatitude: selectedDinner?.latitude ?? 0,
-            dinnerLongitude: selectedDinner?.longitude ?? 0,
-            dinnerDurationMinutes: dinnerDuration,
-            eventName: selectedEvent?.name ?? "",
-            eventAddress: selectedEvent?.address ?? "",
-            eventLatitude: selectedEvent?.latitude ?? 0,
-            eventLongitude: selectedEvent?.longitude ?? 0,
-            eventDurationMinutes: eventDuration,
-            movieTitle: selectedMovieTitle,
-            bufferMinutes: bufferMinutes,
-            driveToFirstMinutes: driveToFirstMinutes,
-            driveBetweenMinutes: driveBetweenMinutes
+            title: "\(vm.selectedDinner?.name ?? "Dinner") & \(vm.eventDisplayName)",
+            scheduledDate: vm.anchorTime,
+            order: vm.order,
+            anchor: vm.anchor,
+            isMovieDate: vm.nightMode == .amcMovie,
+            dinnerName: vm.selectedDinner?.name ?? "",
+            dinnerAddress: vm.selectedDinner?.address ?? "",
+            dinnerLatitude: vm.selectedDinner?.latitude ?? 0,
+            dinnerLongitude: vm.selectedDinner?.longitude ?? 0,
+            dinnerDurationMinutes: vm.dinnerDuration,
+            eventName: vm.selectedEvent?.name ?? "",
+            eventAddress: vm.selectedEvent?.address ?? "",
+            eventLatitude: vm.selectedEvent?.latitude ?? 0,
+            eventLongitude: vm.selectedEvent?.longitude ?? 0,
+            eventDurationMinutes: vm.eventDuration,
+            movieTitle: vm.movieTitle,
+            bufferMinutes: vm.bufferMinutes,
+            driveToFirstMinutes: vm.driveToFirstMinutes,
+            driveBetweenMinutes: vm.driveBetweenMinutes
         )
         modelContext.insert(plan)
         showSavedConfirmation = true
     }
 
     private func loadSavedPlan(_ plan: DatePlan) {
-        nightMode = plan.isMovieDate ? .amcMovie : .dateNight
-        order = plan.order
-        anchor = plan.anchor
-        anchorTime = plan.scheduledDate
-        dinnerDuration = plan.dinnerDurationMinutes
-        eventDuration = plan.eventDurationMinutes
-        bufferMinutes = plan.bufferMinutes
-        driveToFirstMinutes = plan.driveToFirstMinutes
-        driveBetweenMinutes = plan.driveBetweenMinutes
-        selectedMovieTitle = plan.movieTitle
+        vm.nightMode = plan.isMovieDate ? .amcMovie : .dateNight
+        vm.order = plan.order
+        vm.anchor = plan.anchor
+        vm.anchorTime = plan.scheduledDate
+        vm.dinnerDuration = plan.dinnerDurationMinutes
+        vm.eventDuration = plan.eventDurationMinutes
+        vm.bufferMinutes = plan.bufferMinutes
+        vm.driveToFirstMinutes = plan.driveToFirstMinutes
+        vm.driveBetweenMinutes = plan.driveBetweenMinutes
+        vm.movieTitle = plan.movieTitle
 
         if !plan.dinnerName.isEmpty {
-            selectedDinner = PlaceCandidate(
+            vm.selectedDinner = PlaceCandidate(
                 id: "saved-dinner-\(plan.id.uuidString)",
                 name: plan.dinnerName,
                 category: "Restaurant",
@@ -965,7 +902,7 @@ struct DatePlannerView: View {
             )
         }
         if !plan.eventName.isEmpty {
-            selectedEvent = PlaceCandidate(
+            vm.selectedEvent = PlaceCandidate(
                 id: "saved-event-\(plan.id.uuidString)",
                 name: plan.eventName,
                 category: plan.isMovieDate ? "AMC" : "Event",

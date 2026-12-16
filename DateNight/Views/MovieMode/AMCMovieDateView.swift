@@ -22,7 +22,7 @@ enum MovieStep: Int, CaseIterable, Identifiable {
 
     var headline: String {
         switch self {
-        case .movie: return "Pick a theater & showtime"
+        case .movie: return "Pick a theater & vm.anchorTime"
         case .food: return "Grab a quick local bite?"
         case .schedule: return "Movie night is locked in."
         }
@@ -44,26 +44,22 @@ struct AMCMovieDateView: View {
     @Query private var reviews: [FoodReview]
     @Environment(APIKeySettings.self) private var apiKeys
 
+    @State private var vm = ItineraryViewModel(
+        nightMode: .amcMovie,
+        anchorTime: Calendar.current.date(bySettingHour: 19, minute: 15, second: 0, of: Date()) ?? Date(),
+        dinnerDuration: 50,
+        eventDuration: 135,
+        bufferMinutes: 15,
+        driveBetweenMinutes: 8,
+        defaultDinnerName: "Quick Local Bite"
+    )
+
     @State private var currentStep: MovieStep = .movie
     @State private var selectedDate: Date = Date()
-    @State private var movieTitle: String = ""
-    @State private var selectedShowtimeLabel: String = ""
-    @State private var showtime: Date = Calendar.current.date(bySettingHour: 19, minute: 15, second: 0, of: Date()) ?? Date()
-    @State private var movieRuntimeMinutes: Int = 135
-    @State private var order: DateOrder = .dinnerThenEvent
-    @State private var quickMealMinutes: Int = 50
     @State private var proximityMode: DiningProximityMode = .alongTheWay
 
-    @State private var selectedTheater: PlaceCandidate?
-    @State private var selectedFood: PlaceCandidate?
-    @State private var driveToFirstMinutes: Int = 15
-    @State private var driveBetweenMinutes: Int = 8
-    @State private var leg1Route: MKRoute?
-    @State private var leg2Route: MKRoute?
 
-    // Live showtime list state
-    @State private var liveShowings: [MovieShowing] = []
-    @State private var isLoadingShowtimes = false
+    // Live vm.anchorTime list state
     @State private var showShowtimeKeySetup = false
     @State private var liveBrowserURL: URL?
 
@@ -72,25 +68,7 @@ struct AMCMovieDateView: View {
     @State private var showMapSheet = false
 
     private let searchService = MapSearchService()
-    private let showtimeService = AMCShowtimeService()
     private let quickShowtimeSlots = ["4:30 PM", "5:15 PM", "6:00 PM", "6:45 PM", "7:15 PM", "7:45 PM", "8:30 PM", "9:15 PM"]
-
-    private var timeline: ComputedTimeline {
-        TimelineEngine.compute(
-            TimelineInput(
-                order: order,
-                anchor: .eventStart,
-                anchorTime: showtime,
-                dinnerDurationMinutes: quickMealMinutes,
-                eventDurationMinutes: movieRuntimeMinutes,
-                bufferMinutes: 15,
-                driveToFirstStopMinutes: driveToFirstMinutes,
-                driveBetweenStopsMinutes: driveBetweenMinutes,
-                dinnerName: selectedFood?.name ?? "Quick Local Bite",
-                eventName: movieTitle.isEmpty ? (selectedTheater?.name ?? "AMC Movie") : "\(movieTitle) @ \(selectedTheater?.name ?? "AMC")"
-            )
-        )
-    }
 
     var body: some View {
         NavigationStack {
@@ -187,7 +165,7 @@ struct AMCMovieDateView: View {
                                     .padding(.vertical, 14)
                                     .background(DateNightTheme.cinemaGradient, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
-                            .disabled(selectedFood == nil && selectedTheater == nil)
+                            .disabled(vm.selectedDinner == nil && vm.selectedEvent == nil)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -215,7 +193,7 @@ struct AMCMovieDateView: View {
                     maxMiles: 20,
                     reviews: reviews
                 ) { picked in
-                    selectedTheater = picked
+                    vm.selectedEvent = picked
                     Task {
                         await updateDriveTimes()
                         await loadLiveShowtimes()
@@ -225,33 +203,33 @@ struct AMCMovieDateView: View {
             .sheet(isPresented: $showFoodPicker) {
                 PlacePickerSheet(
                     mode: .diningRandomizer,
-                    eventCoordinate: selectedTheater?.geoCoordinate,
-                    eventName: selectedTheater?.name,
+                    eventCoordinate: vm.selectedEvent?.geoCoordinate,
+                    eventName: vm.selectedEvent?.name,
                     proximityMode: proximityMode,
                     maxMiles: 3.5,
                     reviews: reviews
                 ) { picked in
-                    selectedFood = picked
+                    vm.selectedDinner = picked
                     Task { await updateDriveTimes() }
                 }
             }
             .sheet(isPresented: $showMapSheet) {
                 RouteMapView(
                     origin: locationManager.effectiveOrigin,
-                    dinner: selectedFood,
-                    event: selectedTheater,
-                    order: order,
-                    leg1Route: leg1Route,
-                    leg2Route: leg2Route,
+                    dinner: vm.selectedDinner,
+                    event: vm.selectedEvent,
+                    order: vm.order,
+                    leg1Route: vm.leg1Route,
+                    leg2Route: vm.leg2Route,
                     onUpdateDinnerPin: { newCoord in
-                        if let current = selectedFood {
-                            selectedFood = current.withCustomParkingPin(newCoord)
+                        if let current = vm.selectedDinner {
+                            vm.selectedDinner = current.withCustomParkingPin(newCoord)
                             Task { await updateDriveTimes() }
                         }
                     },
                     onUpdateEventPin: { newCoord in
-                        if let current = selectedTheater {
-                            selectedTheater = current.withCustomParkingPin(newCoord)
+                        if let current = vm.selectedEvent {
+                            vm.selectedEvent = current.withCustomParkingPin(newCoord)
                             Task { await updateDriveTimes() }
                         }
                     }
@@ -305,7 +283,7 @@ struct AMCMovieDateView: View {
                             HStack(spacing: 8) {
                                 ForEach(favoriteTheaters) { fav in
                                     Button {
-                                        selectedTheater = PlaceCandidate(
+                                        vm.selectedEvent = PlaceCandidate(
                                             id: fav.id.uuidString,
                                             name: fav.name,
                                             category: "AMC",
@@ -340,10 +318,10 @@ struct AMCMovieDateView: View {
                         HStack(spacing: 12) {
                             IconMedallion(systemName: "film.fill", colors: [DateNightTheme.crimson, .orange])
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(selectedTheater?.name ?? "Select Your AMC Theater")
+                                Text(vm.selectedEvent?.name ?? "Select Your AMC Theater")
                                     .font(.headline)
                                     .foregroundStyle(.primary)
-                                Text(selectedTheater?.address ?? "Tap to pick a nearby AMC location")
+                                Text(vm.selectedEvent?.address ?? "Tap to pick a nearby AMC location")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
@@ -354,7 +332,7 @@ struct AMCMovieDateView: View {
                     }
                     .buttonStyle(.plain)
 
-                    if let theater = selectedTheater,
+                    if let theater = vm.selectedEvent,
                        !favoriteTheaters.contains(where: { $0.name == theater.name }) {
                         Button {
                             modelContext.insert(
@@ -380,9 +358,9 @@ struct AMCMovieDateView: View {
                 HStack {
                     SectionTitle(
                         title: "Showtimes",
-                        subtitle: selectedTheater == nil ? "Pick AMC above" : (liveShowings.isEmpty ? "Tap a time or browse live" : "\(liveShowings.count) movies today")
+                        subtitle: vm.selectedEvent == nil ? "Pick AMC above" : (vm.liveShowings.isEmpty ? "Tap a time or browse live" : "\(vm.liveShowings.count) movies today")
                     )
-                    if let theater = selectedTheater {
+                    if let theater = vm.selectedEvent {
                         Button {
                             openLiveShowtimesBrowser(for: theater)
                         } label: {
@@ -393,7 +371,7 @@ struct AMCMovieDateView: View {
                     }
                 }
 
-                if isLoadingShowtimes {
+                if vm.isLoadingShowtimes {
                     GlassCard {
                         HStack(spacing: 10) {
                             ProgressView()
@@ -402,8 +380,8 @@ struct AMCMovieDateView: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                } else if !liveShowings.isEmpty {
-                    ForEach(liveShowings) { showing in
+                } else if !vm.liveShowings.isEmpty {
+                    ForEach(vm.liveShowings) { showing in
                         GlassCard {
                             VStack(alignment: .leading, spacing: 10) {
                                 HStack {
@@ -423,7 +401,7 @@ struct AMCMovieDateView: View {
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 8) {
                                         ForEach(showing.times, id: \.self) { timeStr in
-                                            let isPicked = movieTitle == showing.title && selectedShowtimeLabel == timeStr
+                                            let isPicked = vm.movieTitle == showing.title && vm.showtimeLabel == timeStr
                                             Button {
                                                 selectLiveShowtime(movie: showing.title, timeString: timeStr)
                                             } label: {
@@ -442,10 +420,10 @@ struct AMCMovieDateView: View {
                         }
                     }
                 } else {
-                    // Clean zero-typing showtime selector + one-tap in-app live showtime sheet
+                    // Clean zero-typing vm.anchorTime selector + one-tap in-app live vm.anchorTime sheet
                     GlassCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            if let theater = selectedTheater {
+                            if let theater = vm.selectedEvent {
                                 Button {
                                     openLiveShowtimesBrowser(for: theater)
                                 } label: {
@@ -471,9 +449,9 @@ struct AMCMovieDateView: View {
 
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 78), spacing: 8)], spacing: 8) {
                                 ForEach(quickShowtimeSlots, id: \.self) { slot in
-                                    let isSelected = selectedShowtimeLabel == slot
+                                    let isSelected = vm.showtimeLabel == slot
                                     Button {
-                                        selectLiveShowtime(movie: selectedTheater?.name ?? "AMC Movie", timeString: slot)
+                                        selectLiveShowtime(movie: vm.selectedEvent?.name ?? "AMC Movie", timeString: slot)
                                     } label: {
                                         Text(slot)
                                             .font(.caption.bold().monospacedDigit())
@@ -486,7 +464,7 @@ struct AMCMovieDateView: View {
                                 }
                             }
 
-                            DatePicker("Or pick exact time", selection: $showtime, displayedComponents: [.date, .hourAndMinute])
+                            DatePicker("Or pick exact time", selection: $vm.anchorTime, displayedComponents: [.date, .hourAndMinute])
                                 .font(.caption.weight(.semibold))
 
                             if apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -534,7 +512,7 @@ struct AMCMovieDateView: View {
         VStack(spacing: 14) {
             GlassCard {
                 VStack(spacing: 12) {
-                    Picker("Eat", selection: $order) {
+                    Picker("Eat", selection: $vm.order) {
                         Text("Before Movie").tag(DateOrder.dinnerThenEvent)
                         Text("After Movie").tag(DateOrder.eventThenDinner)
                     }
@@ -547,7 +525,7 @@ struct AMCMovieDateView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Stepper("Meal Time: \(quickMealMinutes) min", value: $quickMealMinutes, in: 30...120, step: 10)
+                    Stepper("Meal Time: \(vm.dinnerDuration) min", value: $vm.dinnerDuration, in: 30...120, step: 10)
                         .font(.subheadline)
                 }
             }
@@ -557,10 +535,10 @@ struct AMCMovieDateView: View {
                     HStack(spacing: 14) {
                         IconMedallion(systemName: "dice.fill", colors: [.orange, DateNightTheme.rose], size: 46)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(selectedFood?.name ?? "Pick or Spin a Quick Local Bite")
+                            Text(vm.selectedDinner?.name ?? "Pick or Spin a Quick Local Bite")
                                 .font(.headline.bold())
                                 .foregroundStyle(.primary)
-                            if let food = selectedFood {
+                            if let food = vm.selectedDinner {
                                 Text("\(food.estimatedCostForTwo) • \(food.address)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -590,13 +568,13 @@ struct AMCMovieDateView: View {
                         .padding(.vertical, 4)
                         .background(.white.opacity(0.20), in: Capsule())
                     Spacer()
-                    Text("Showtime \(showtime.formatted(date: .omitted, time: .shortened))")
+                    Text("Showtime \(vm.anchorTime.formatted(date: .omitted, time: .shortened))")
                         .font(.caption.bold())
                 }
-                Text(movieTitle.isEmpty ? "Leave Home By" : movieTitle)
+                Text(vm.movieTitle.isEmpty ? "Leave Home By" : vm.movieTitle)
                     .font(.subheadline.weight(.medium))
                     .opacity(0.9)
-                Text(timeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
+                Text(vm.timeline.leaveHomeAt.formatted(date: .omitted, time: .shortened))
                     .font(.system(size: 38, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Text("Includes 15m buffer for parking, A-List QR scan & concessions.")
@@ -610,21 +588,21 @@ struct AMCMovieDateView: View {
 
             GlassCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let warning = timeline.warning {
+                    if let warning = vm.timeline.warning {
                         Label(warning, systemImage: "exclamationmark.triangle.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.orange)
                             .padding(.bottom, 10)
                     }
 
-                    ForEach(Array(timeline.steps.enumerated()), id: \.element.id) { index, step in
+                    ForEach(Array(vm.timeline.steps.enumerated()), id: \.element.id) { index, step in
                         HStack(alignment: .top, spacing: 14) {
                             VStack(spacing: 0) {
                                 Circle()
                                     .fill(step.kind == .event ? DateNightTheme.crimson : .orange)
                                     .frame(width: 11, height: 11)
                                     .padding(.top, 4)
-                                if index < timeline.steps.count - 1 {
+                                if index < vm.timeline.steps.count - 1 {
                                     Rectangle()
                                         .fill(Color.secondary.opacity(0.25))
                                         .frame(width: 2)
@@ -641,18 +619,18 @@ struct AMCMovieDateView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
-                            .padding(.bottom, index < timeline.steps.count - 1 ? 12 : 0)
+                            .padding(.bottom, index < vm.timeline.steps.count - 1 ? 12 : 0)
                             Spacer()
                         }
                     }
                 }
             }
 
-            if selectedFood != nil || selectedTheater != nil {
+            if vm.selectedDinner != nil || vm.selectedEvent != nil {
                 HStack(spacing: 10) {
                     Button {
-                        let first = order == .dinnerThenEvent ? selectedFood : selectedTheater
-                        let second = order == .dinnerThenEvent ? selectedTheater : selectedFood
+                        let first = vm.order == .dinnerThenEvent ? vm.selectedDinner : vm.selectedEvent
+                        let second = vm.order == .dinnerThenEvent ? vm.selectedEvent : vm.selectedDinner
                         PlaceCandidate.openMultiStopInAppleMaps(first: first, second: second)
                     } label: {
                         GlassCard {
@@ -668,8 +646,8 @@ struct AMCMovieDateView: View {
                     .buttonStyle(.plain)
 
                     Button {
-                        let first = order == .dinnerThenEvent ? selectedFood : selectedTheater
-                        let second = order == .dinnerThenEvent ? selectedTheater : selectedFood
+                        let first = vm.order == .dinnerThenEvent ? vm.selectedDinner : vm.selectedEvent
+                        let second = vm.order == .dinnerThenEvent ? vm.selectedEvent : vm.selectedDinner
                         PlaceCandidate.openMultiStopInGoogleMaps(first: first, second: second)
                     } label: {
                         GlassCard {
@@ -690,27 +668,16 @@ struct AMCMovieDateView: View {
 
     private func selectLiveShowtime(movie: String, timeString: String) {
         withAnimation(.snappy) {
-            movieTitle = movie
-            selectedShowtimeLabel = timeString
+            vm.movieTitle = movie
+            vm.showtimeLabel = timeString
             if let parsed = AMCShowtimeService.parseShowtime(timeString, on: selectedDate) {
-                showtime = parsed
+                vm.anchorTime = parsed
             }
         }
     }
 
     private func loadLiveShowtimes() async {
-        guard let theater = selectedTheater else { return }
-        guard !apiKeys.serpAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            liveShowings = []
-            return
-        }
-        isLoadingShowtimes = true
-        defer { isLoadingShowtimes = false }
-        liveShowings = await showtimeService.fetchShowtimes(
-            theaterName: theater.name,
-            address: theater.address,
-            serpAPIKey: apiKeys.serpAPIKey
-        )
+        await vm.loadLiveShowtimes(serpAPIKey: apiKeys.serpAPIKey)
     }
 
     private func openLiveShowtimesBrowser(for theater: PlaceCandidate) {
@@ -719,12 +686,6 @@ struct AMCMovieDateView: View {
     }
 
     private func updateDriveTimes() async {
-        let first = order == .dinnerThenEvent ? selectedFood?.coordinate : selectedTheater?.coordinate
-        let second = order == .dinnerThenEvent ? selectedTheater?.coordinate : selectedFood?.coordinate
-        let legs = await searchService.drivingLegs(from: locationManager.effectiveOrigin, first: first, second: second)
-        if let r = legs.leg1Route { leg1Route = r }
-        if let m = legs.driveToFirstMinutes { driveToFirstMinutes = m }
-        if let r = legs.leg2Route { leg2Route = r }
-        if let m = legs.driveBetweenMinutes { driveBetweenMinutes = m }
+        await vm.recalculateRoutes(from: locationManager.effectiveOrigin)
     }
 }

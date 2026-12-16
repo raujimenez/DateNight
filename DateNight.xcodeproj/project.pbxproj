@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */; };
 		A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B48358464875E17CD2E8D144 /* APIKeyField.swift */; };
 		A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000100000000000001000 /* PlaceThumbnailViews.swift */; };
 		A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000000000000000000000 /* SavedDatePlansSheet.swift */; };
@@ -34,6 +35,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryViewModel.swift; sourceTree = "<group>"; };
 		B48358464875E17CD2E8D144 /* APIKeyField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKeyField.swift; sourceTree = "<group>"; };
 		B30000100000000000001000 /* PlaceThumbnailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceThumbnailViews.swift; sourceTree = "<group>"; };
 		B30000000000000000000000 /* SavedDatePlansSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedDatePlansSheet.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				B10000040000000000000004 /* LocationManager.swift */,
+				B4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift */,
 				B20000200000000000000020 /* DrivingLegs.swift */,
 				B20000100000000000000010 /* KeychainStore.swift */,
 				B20000000000000000000000 /* AMCShowtimeService.swift */,
@@ -250,6 +253,7 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A4FB523B2D39809DEE5CABB9 /* ItineraryViewModel.swift in Sources */,
 				A48358464875E17CD2E8D144 /* APIKeyField.swift in Sources */,
 				A30000100000000000001000 /* PlaceThumbnailViews.swift in Sources */,
 				A30000000000000000000000 /* SavedDatePlansSheet.swift in Sources */,
