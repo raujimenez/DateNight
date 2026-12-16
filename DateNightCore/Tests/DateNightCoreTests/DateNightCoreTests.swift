@@ -53,9 +53,9 @@ struct DateNightCoreTests {
     @Test("En-route proximity allows stops along the corridor with minimal detour")
     func testEnRouteProximity() {
         // Suburb -> downtown corridor along a highway
-        let home = GeoCoordinate(latitude: 32.8371, longitude: -97.0819)
-        let event = GeoCoordinate(latitude: 32.7875, longitude: -96.8085)
-        let onTheWay = GeoCoordinate(latitude: 32.8150, longitude: -96.9450)
+        let home = GeoCoordinate(latitude: 32.7473, longitude: -97.0945)
+        let event = GeoCoordinate(latitude: 32.7767, longitude: -96.7970)
+        let onTheWay = GeoCoordinate(latitude: 32.7620, longitude: -96.9458)
         let wayOffRoute = GeoCoordinate(latitude: 33.1500, longitude: -97.1000)
 
         #expect(RouteProximityEngine.isConvenient(

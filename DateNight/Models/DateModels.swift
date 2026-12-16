@@ -89,7 +89,7 @@ final class DatePlan {
 /// Post-date food & restaurant rating logged locally in SwiftData, with separate fields
 /// for both partners so you can see what each of you liked/disliked and what you ordered.
 ///
-/// `yourSentimentRaw` / `yourStars` are `nil` when you have not rated or visited the place
+/// `yourSentimentRaw` / `yourStars` (and the partner equivalents) are `nil` when you have not rated or visited the place
 /// (for example a review that only exists because your partner shared it).
 @Model
 final class FoodReview {
@@ -107,8 +107,8 @@ final class FoodReview {
     var yourNotes: String = ""
 
     // Partner's rating & dish
-    var partnerSentimentRaw: String = Sentiment.liked.rawValue
-    var partnerStars: Int = 4
+    var partnerSentimentRaw: String? = Sentiment.liked.rawValue
+    var partnerStars: Int? = 4
     var partnerDish: String = ""
     var partnerNotes: String = ""
 
@@ -122,8 +122,8 @@ final class FoodReview {
         yourStars: Int? = 4,
         yourDish: String = "",
         yourNotes: String = "",
-        partnerSentiment: Sentiment = .liked,
-        partnerStars: Int = 4,
+        partnerSentiment: Sentiment? = .liked,
+        partnerStars: Int? = 4,
         partnerDish: String = "",
         partnerNotes: String = ""
     ) {
@@ -136,7 +136,7 @@ final class FoodReview {
         self.yourStars = yourStars
         self.yourDish = yourDish
         self.yourNotes = yourNotes
-        self.partnerSentimentRaw = partnerSentiment.rawValue
+        self.partnerSentimentRaw = partnerSentiment?.rawValue
         self.partnerStars = partnerStars
         self.partnerDish = partnerDish
         self.partnerNotes = partnerNotes
@@ -151,10 +151,14 @@ final class FoodReview {
     /// True when you have your own rating for this place (as opposed to a partner-only import).
     var youVisited: Bool { yourSentimentRaw != nil }
 
-    var partnerSentiment: Sentiment {
-        get { Sentiment(rawValue: partnerSentimentRaw) ?? .liked }
-        set { partnerSentimentRaw = newValue.rawValue }
+    /// `nil` when your partner hasn't rated this place yet.
+    var partnerSentiment: Sentiment? {
+        get { partnerSentimentRaw.flatMap { Sentiment(rawValue: $0) } }
+        set { partnerSentimentRaw = newValue?.rawValue }
     }
+
+    /// True when your partner has their own rating for this place.
+    var partnerVisited: Bool { partnerSentimentRaw != nil }
 }
 
 /// Shared couple profile storing names, dining preferences, and AMC A-List defaults.

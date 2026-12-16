@@ -14,6 +14,7 @@ struct CoupleProfileView: View {
     @State private var showImportSheet = false
     @State private var showAdvancedSettings = false
     @State private var syncStatusMessage: String?
+    @State private var pendingBundle: CoupleSyncBundle?
 
     private var profile: CoupleProfile? {
         profiles.first
@@ -63,12 +64,26 @@ struct CoupleProfileView: View {
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Merge") {
-                            mergePartnerBundle()
                             showImportSheet = false
+                            prepareImport()
                         }
                         .disabled(importJSONText.isEmpty)
                     }
                 }
+            }
+        }
+        .alert("Import Ratings?", isPresented: Binding(
+            get: { pendingBundle != nil },
+            set: { if !$0 { pendingBundle = nil } }
+        )) {
+            Button("Import") {
+                if let bundle = pendingBundle { mergePartnerBundle(bundle) }
+                pendingBundle = nil
+            }
+            Button("Cancel", role: .cancel) { pendingBundle = nil }
+        } message: {
+            if let bundle = pendingBundle {
+                Text("Import \(bundle.reviews.count) ratings from \(bundle.senderName)?")
             }
         }
         .alert("Couple Sync", isPresented: Binding(
@@ -158,7 +173,7 @@ struct CoupleProfileView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
 
-                    TextField("Her favorite cuisines", text: Binding(
+                    TextField("Partner's favorite cuisines", text: Binding(
                         get: { profile?.partnerFavoriteCuisines ?? "" },
                         set: { profile?.partnerFavoriteCuisines = $0 }
                     ))
@@ -292,61 +307,73 @@ struct CoupleProfileView: View {
         .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    private func mergePartnerBundle() {
+    /// Decodes and validates the pasted JSON, then asks for confirmation before merging.
+    private func prepareImport() {
         do {
             let bundle = try CoupleSyncService.decodeBundle(from: importJSONText)
             guard let activeProfile = profile else {
                 syncStatusMessage = "No couple profile found. Please try again."
                 return
             }
-
-            switch CoupleSyncService.checkPairCode(bundle: bundle, storedPartnerCode: activeProfile.partnerPairCode) {
-            case .firstPairing:
-                activeProfile.partnerPairCode = bundle.pairCode
-            case .match:
-                break
+            switch CoupleSyncService.checkPairCode(
+                bundle: bundle,
+                ownCode: activeProfile.pairCode,
+                storedPartnerCode: activeProfile.partnerPairCode
+            ) {
+            case .firstPairing, .match:
+                pendingBundle = bundle
+            case .missingCode:
+                syncStatusMessage = "This sync data has no pair code, so it can't be verified. Nothing was imported."
+            case .ownCode:
+                syncStatusMessage = "This sync data was exported from this device (your own pair code). Nothing was imported."
             case let .mismatch(expected, received):
                 syncStatusMessage = "This sync data has pair code \(received), but you are paired with code \(expected). Nothing was imported. To pair with a different device, clear the partner pair code in Profile Preferences."
-                return
             }
-
-            var mergedCount = 0
-            for incoming in bundle.reviews {
-                if let existing = CoupleSyncService.matchingReview(for: incoming, in: reviews) {
-                    existing.partnerSentiment = incoming.senderSentiment
-                    existing.partnerStars = incoming.senderStars
-                    existing.partnerDish = incoming.senderDish
-                    existing.partnerNotes = incoming.senderNotes
-                } else {
-                    // You haven't rated this place yourself, so leave your side empty.
-                    let created = FoodReview(
-                        placeId: incoming.placeId,
-                        placeName: incoming.placeName,
-                        cuisine: incoming.cuisine,
-                        address: incoming.address,
-                        visitedAt: incoming.visitedAt,
-                        yourSentiment: nil,
-                        yourStars: nil,
-                        partnerSentiment: incoming.senderSentiment,
-                        partnerStars: incoming.senderStars,
-                        partnerDish: incoming.senderDish,
-                        partnerNotes: incoming.senderNotes
-                    )
-                    modelContext.insert(created)
-                }
-                mergedCount += 1
-            }
-
-            // v1 bundles carried the sender's notes about the receiver, so only trust v2+.
-            if bundle.version >= 2 {
-                activeProfile.partnerFavoriteCuisines = bundle.favoriteCuisines
-                activeProfile.partnerDislikes = bundle.dislikes
-            }
-
-            importJSONText = ""
-            syncStatusMessage = "Merged \(mergedCount) ratings from \(bundle.senderName)!"
         } catch {
             syncStatusMessage = "Could not import sync data: \(error.localizedDescription)"
         }
+    }
+
+    private func mergePartnerBundle(_ bundle: CoupleSyncBundle) {
+        guard let activeProfile = profile else { return }
+        if activeProfile.partnerPairCode.isEmpty {
+            activeProfile.partnerPairCode = bundle.pairCode
+        }
+
+        var mergedCount = 0
+        for incoming in bundle.reviews {
+            if let existing = CoupleSyncService.matchingReview(for: incoming, in: reviews) {
+                existing.partnerSentiment = incoming.senderSentiment
+                existing.partnerStars = incoming.senderStars
+                existing.partnerDish = incoming.senderDish
+                existing.partnerNotes = incoming.senderNotes
+            } else {
+                // You haven't rated this place yourself, so leave your side empty.
+                let created = FoodReview(
+                    placeId: incoming.placeId,
+                    placeName: incoming.placeName,
+                    cuisine: incoming.cuisine,
+                    address: incoming.address,
+                    visitedAt: incoming.visitedAt,
+                    yourSentiment: nil,
+                    yourStars: nil,
+                    partnerSentiment: incoming.senderSentiment,
+                    partnerStars: incoming.senderStars,
+                    partnerDish: incoming.senderDish,
+                    partnerNotes: incoming.senderNotes
+                )
+                modelContext.insert(created)
+            }
+            mergedCount += 1
+        }
+
+        // v1 bundles carried the sender's notes about the receiver, so only trust v2+.
+        if bundle.version >= 2 {
+            activeProfile.partnerFavoriteCuisines = bundle.favoriteCuisines
+            activeProfile.partnerDislikes = bundle.dislikes
+        }
+
+        importJSONText = ""
+        syncStatusMessage = "Merged \(mergedCount) ratings from \(bundle.senderName)!"
     }
 }

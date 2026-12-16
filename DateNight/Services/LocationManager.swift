@@ -48,6 +48,6 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        // Fallback handled gracefully by UI (defaults to user's region / DFW if simulator has no location)
+        // Fallback handled gracefully by UI (defaults to user's region if simulator has no location)
     }
 }

@@ -112,12 +112,17 @@ enum CoupleSyncService {
     enum PairCodeCheck: Equatable {
         case firstPairing   // no partner code stored yet; adopt the bundle's code
         case match
+        case missingCode    // bundle has no pair code
+        case ownCode        // bundle came from this device's own profile
         case mismatch(expected: String, received: String)
     }
 
-    static func checkPairCode(bundle: CoupleSyncBundle, storedPartnerCode: String) -> PairCodeCheck {
+    static func checkPairCode(bundle: CoupleSyncBundle, ownCode: String, storedPartnerCode: String) -> PairCodeCheck {
         let stored = storedPartnerCode.trimmingCharacters(in: .whitespaces).uppercased()
         let received = bundle.pairCode.trimmingCharacters(in: .whitespaces).uppercased()
+        let own = ownCode.trimmingCharacters(in: .whitespaces).uppercased()
+        if received.isEmpty { return .missingCode }
+        if received == own { return .ownCode }
         if stored.isEmpty { return .firstPairing }
         return stored == received ? .match : .mismatch(expected: stored, received: received)
     }
@@ -135,6 +140,8 @@ enum CoupleSyncService {
         let address = norm(incoming.address)
         return reviews.first { r in
             guard norm(r.placeName) == name else { return false }
+            // Different non-empty place IDs are different places even if name/address agree.
+            if !r.placeId.isEmpty, !incoming.placeId.isEmpty, r.placeId != incoming.placeId { return false }
             let other = norm(r.address)
             // Two different non-empty addresses mean different branches.
             return address.isEmpty || other.isEmpty || address == other

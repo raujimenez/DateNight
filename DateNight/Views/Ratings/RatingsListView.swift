@@ -16,6 +16,7 @@ struct RatingsListView: View {
 
     @State private var segment: FoodUsSegment = .foodLog
     @State private var showAddSheet = false
+    @State private var reviewToRate: FoodReview?
     @State private var filterText = ""
 
     private var yourName: String { profiles.first?.yourName ?? "You" }
@@ -69,6 +70,9 @@ struct RatingsListView: View {
             .sheet(isPresented: $showAddSheet) {
                 AddReviewSheet(yourName: yourName, partnerName: partnerName)
             }
+            .sheet(item: $reviewToRate) { review in
+                AddReviewSheet(yourName: yourName, partnerName: partnerName, editing: review)
+            }
         }
     }
 
@@ -80,7 +84,7 @@ struct RatingsListView: View {
                 IconMedallion(systemName: "fork.knife", colors: [.orange, DateNightTheme.rose], size: 60)
                 Text("No Food Spots Logged Yet")
                     .font(.title3.bold())
-                Text("Log what you both ordered and whether she loved it so Spin & Randomizer pick even better spots.")
+                Text("Log what you both ordered and whether they loved it so Spin & Randomizer pick even better spots.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -146,6 +150,17 @@ struct RatingsListView: View {
                                         dish: review.partnerDish,
                                         tint: DateNightTheme.rose
                                     )
+                                }
+
+                                if !review.youVisited {
+                                    Button {
+                                        reviewToRate = review
+                                    } label: {
+                                        Label("Add your rating", systemImage: "star.bubble")
+                                            .font(.caption.weight(.semibold))
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(DateNightTheme.indigo)
                                 }
                             }
                         }
