@@ -87,7 +87,10 @@ final class DatePlan {
 }
 
 /// Post-date food & restaurant rating logged locally in SwiftData, with separate fields
-/// for both partners so you can see what she liked/disliked and what you ordered.
+/// for both partners so you can see what each of you liked/disliked and what you ordered.
+///
+/// `yourSentimentRaw` / `yourStars` are `nil` when you have not rated or visited the place
+/// (for example a review that only exists because your partner shared it).
 @Model
 final class FoodReview {
     var id: UUID = UUID()
@@ -98,8 +101,8 @@ final class FoodReview {
     var visitedAt: Date = Date()
 
     // Your rating & dish
-    var yourSentimentRaw: String = Sentiment.liked.rawValue
-    var yourStars: Int = 4
+    var yourSentimentRaw: String? = Sentiment.liked.rawValue
+    var yourStars: Int? = 4
     var yourDish: String = ""
     var yourNotes: String = ""
 
@@ -115,8 +118,8 @@ final class FoodReview {
         cuisine: String = "",
         address: String = "",
         visitedAt: Date = Date(),
-        yourSentiment: Sentiment = .liked,
-        yourStars: Int = 4,
+        yourSentiment: Sentiment? = .liked,
+        yourStars: Int? = 4,
         yourDish: String = "",
         yourNotes: String = "",
         partnerSentiment: Sentiment = .liked,
@@ -129,7 +132,7 @@ final class FoodReview {
         self.cuisine = cuisine
         self.address = address
         self.visitedAt = visitedAt
-        self.yourSentimentRaw = yourSentiment.rawValue
+        self.yourSentimentRaw = yourSentiment?.rawValue
         self.yourStars = yourStars
         self.yourDish = yourDish
         self.yourNotes = yourNotes
@@ -139,10 +142,14 @@ final class FoodReview {
         self.partnerNotes = partnerNotes
     }
 
-    var yourSentiment: Sentiment {
-        get { Sentiment(rawValue: yourSentimentRaw) ?? .liked }
-        set { yourSentimentRaw = newValue.rawValue }
+    /// `nil` when you haven't rated / visited this place yet.
+    var yourSentiment: Sentiment? {
+        get { yourSentimentRaw.flatMap { Sentiment(rawValue: $0) } }
+        set { yourSentimentRaw = newValue?.rawValue }
     }
+
+    /// True when you have your own rating for this place (as opposed to a partner-only import).
+    var youVisited: Bool { yourSentimentRaw != nil }
 
     var partnerSentiment: Sentiment {
         get { Sentiment(rawValue: partnerSentimentRaw) ?? .liked }
@@ -158,6 +165,11 @@ final class CoupleProfile {
     var partnerName: String = "Partner"
     var partnerFavoriteCuisines: String = "Tacos, Ramen, Italian"
     var partnerDislikes: String = ""
+    /// Your own dining preferences, shared with your partner via sync export.
+    var yourFavoriteCuisines: String = ""
+    var yourDislikes: String = ""
+    /// Pair code of the partner's device, learned from the first import (empty until paired).
+    var partnerPairCode: String = ""
     var defaultMaxDetourMiles: Double = 3.5
     var defaultDinnerMinutes: Int = 75
     var defaultMovieDinnerMinutes: Int = 50

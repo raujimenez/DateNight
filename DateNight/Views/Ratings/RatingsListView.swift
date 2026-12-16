@@ -159,19 +159,22 @@ struct RatingsListView: View {
         }
     }
 
-    private func ratingCard(name: String, sentiment: Sentiment, stars: Int, dish: String, tint: Color) -> some View {
+    private func ratingCard(name: String, sentiment: Sentiment?, stars: Int?, dish: String, tint: Color) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(name)
                     .font(.caption.bold())
                     .foregroundStyle(tint)
                 Spacer()
-                Text(String(repeating: "★", count: stars))
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
+                if let stars {
+                    Text(String(repeating: "★", count: stars))
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
             }
-            Text(sentiment.rawValue)
+            Text(sentiment?.rawValue ?? "Not rated yet")
                 .font(.caption.weight(.semibold))
+                .foregroundStyle(sentiment == nil ? .secondary : .primary)
             if !dish.isEmpty {
                 Text("“\(dish)”")
                     .font(.caption2)

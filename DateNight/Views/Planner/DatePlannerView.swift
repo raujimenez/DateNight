@@ -816,7 +816,7 @@ struct DatePlannerView: View {
                     name: place.name,
                     category: place.category,
                     isChain: place.isChain,
-                    previouslyVisited: rev != nil,
+                    previouslyVisited: rev?.youVisited ?? false,
                     yourSentiment: rev?.yourSentiment,
                     partnerSentiment: rev?.partnerSentiment
                 )
