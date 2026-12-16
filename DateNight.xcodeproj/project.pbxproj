@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A4DBEA97466032184E171D2E /* PickerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DBEA97466032184E171D2E /* PickerListView.swift */; };
+		A4D97EB08AE3997B0247AAAE /* PickerMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */; };
 		A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4390761295A525FD4C47169 /* MovieStepSections.swift */; };
 		A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */; };
 		A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */; };
@@ -38,6 +40,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B4DBEA97466032184E171D2E /* PickerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerListView.swift; sourceTree = "<group>"; };
+		B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerMapView.swift; sourceTree = "<group>"; };
 		B4390761295A525FD4C47169 /* MovieStepSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieStepSections.swift; sourceTree = "<group>"; };
 		B4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryCardView.swift; sourceTree = "<group>"; };
 		B45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaveByHeaderView.swift; sourceTree = "<group>"; };
@@ -157,6 +161,8 @@
 				B30000100000000000001000 /* PlaceThumbnailViews.swift */,
 				B30000000000000000000000 /* SavedDatePlansSheet.swift */,
 				B10000100000000000000010 /* PlacePickerSheet.swift */,
+				B4DBEA97466032184E171D2E /* PickerListView.swift */,
+				B4D97EB08AE3997B0247AAAE /* PickerMapView.swift */,
 				B10000110000000000000011 /* RouteMapView.swift */,
 			);
 			path = Planner;
@@ -262,6 +268,8 @@
 				A10000020000000000000002 /* DateModels.swift in Sources */,
 				A10000030000000000000003 /* PlaceCandidate.swift in Sources */,
 				A10000040000000000000004 /* LocationManager.swift in Sources */,
+				A4DBEA97466032184E171D2E /* PickerListView.swift in Sources */,
+				A4D97EB08AE3997B0247AAAE /* PickerMapView.swift in Sources */,
 				A4390761295A525FD4C47169 /* MovieStepSections.swift in Sources */,
 				A4FC6E4AA3252EA9BB3E113D /* ItineraryCardView.swift in Sources */,
 				A45707D45FE1618F8C3EF73F /* LeaveByHeaderView.swift in Sources */,
