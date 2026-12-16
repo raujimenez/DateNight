@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import CoreLocation
 import DateNightCore
 
 struct CoupleProfileView: View {
@@ -7,13 +8,15 @@ struct CoupleProfileView: View {
     @Query private var profiles: [CoupleProfile]
     @Query private var reviews: [FoodReview]
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
-    @AppStorage("googlePlacesAPIKey") private var googlePlacesAPIKey: String = ""
-    @AppStorage("serpAPIKey") private var serpAPIKey: String = ""
+    @Environment(APIKeySettings.self) private var apiKeys
 
     @State private var importJSONText = ""
     @State private var showImportSheet = false
     @State private var showAdvancedSettings = false
     @State private var syncStatusMessage: String?
+    @State private var homeAddressInput = ""
+    @State private var homeStatus: String?
+    @State private var isGeocodingHome = false
 
     private var profile: CoupleProfile? {
         profiles.first
@@ -152,7 +155,11 @@ struct CoupleProfileView: View {
 
                     Divider()
 
-                    SecureField("Google Places API Key (optional)", text: $googlePlacesAPIKey)
+                    homeAddressSection
+
+                    Divider()
+
+                    APIKeyField(title: "Google Places API Key (optional)", keyPath: \.googlePlacesAPIKey, apiKeys: apiKeys)
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -170,7 +177,7 @@ struct CoupleProfileView: View {
 
                     Divider()
 
-                    SecureField("SerpApi Key (optional — Live AMC Showtimes)", text: $serpAPIKey)
+                    APIKeyField(title: "SerpApi Key (optional — Live AMC Showtimes)", keyPath: \.serpAPIKey, apiKeys: apiKeys)
                         .textFieldStyle(.roundedBorder)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -184,6 +191,64 @@ struct CoupleProfileView: View {
             .font(.subheadline.weight(.semibold))
             .tint(DateNightTheme.rose)
         }
+    }
+
+    private var homeAddressSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Home / start address (optional)", text: $homeAddressInput)
+                .textFieldStyle(.roundedBorder)
+                .textContentType(.fullStreetAddress)
+                .onAppear {
+                    if homeAddressInput.isEmpty { homeAddressInput = profile?.homeAddress ?? "" }
+                }
+
+            HStack {
+                Button(isGeocodingHome ? "Looking up…" : "Save Address") {
+                    Task { await saveHomeAddress() }
+                }
+                .disabled(isGeocodingHome || homeAddressInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                if profile?.hasHomeCoordinate == true {
+                    Button("Clear", role: .destructive) { clearHomeAddress() }
+                }
+            }
+            .font(.caption.weight(.semibold))
+
+            Text(homeStatus ?? "Used as your drive-time start when location is off or unavailable (otherwise Dallas is used).")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func saveHomeAddress() async {
+        let query = homeAddressInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let profile, !query.isEmpty else { return }
+        isGeocodingHome = true
+        defer { isGeocodingHome = false }
+        do {
+            let marks = try await CLGeocoder().geocodeAddressString(query)
+            guard let loc = marks.first?.location else {
+                homeStatus = "Couldn't find that address."
+                return
+            }
+            profile.homeAddress = query
+            profile.homeLatitude = loc.coordinate.latitude
+            profile.homeLongitude = loc.coordinate.longitude
+            profile.hasHomeCoordinate = true
+            homeStatus = "Saved. Drive times will start here when location is unavailable."
+        } catch {
+            homeStatus = "Couldn't look up that address. Check it and try again."
+        }
+    }
+
+    private func clearHomeAddress() {
+        guard let profile else { return }
+        profile.homeAddress = ""
+        profile.homeLatitude = 0
+        profile.homeLongitude = 0
+        profile.hasHomeCoordinate = false
+        homeAddressInput = ""
+        homeStatus = "Home address cleared."
     }
 
     private var insightsCard: some View {

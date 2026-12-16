@@ -36,6 +36,7 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 @main
 struct DateNightApp: App {
     @State private var locationManager = LocationManager()
+    @State private var apiKeys = APIKeySettings()
     @AppStorage("appearanceMode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
 
     private var appearanceMode: AppearanceMode {
@@ -46,6 +47,7 @@ struct DateNightApp: App {
         WindowGroup {
             MainTabView()
                 .environment(locationManager)
+                .environment(apiKeys)
                 .preferredColorScheme(appearanceMode.colorScheme)
                 .onAppear {
                     locationManager.requestLocation()

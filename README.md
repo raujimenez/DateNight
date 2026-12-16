@@ -119,4 +119,4 @@ DateNight works out of the box using **Apple MapKit**, **Apple Look Around**, an
 - **Google Places API (New)** — enriches restaurant & event cards with live star ratings, review counts, price tiers, and venue photos.
 - **SerpApi** — loads live movie titles, formats, and tappable showtimes for selected AMC theaters.
 
-All optional keys are stored locally on-device in `UserDefaults` (`@AppStorage`) and are never checked into source control.
+All optional keys are stored locally on-device in the iOS Keychain (this-device-only, migrated automatically from older `UserDefaults` storage) and are never checked into source control.
